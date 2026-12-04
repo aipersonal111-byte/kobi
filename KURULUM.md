@@ -1,4 +1,4 @@
-# Kobi Defter v3.3 — Çevrimiçi Kurulum Rehberi
+# Kobi Defter v3.5 — Çevrimiçi Kurulum Rehberi
 
 Bu klasördeki dosyaları bir web adresinde (https) yayınlarsınız. Program o adresten açılır, **ilk açılıştan sonra internetsiz de çalışır**. Verileriniz yine **sizin cihazınızda** durur; isterseniz Google Drive'a da eşlenir.
 
