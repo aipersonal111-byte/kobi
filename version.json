@@ -1,9 +1,9 @@
 {
- "surum": "3.6",
- "tarih": "2026-12-05",
+ "surum": "3.7",
+ "tarih": "2026-12-06",
  "notlar": [
-  "Excel / banka aktarımında dosya seçilince 'Sütunları eşleştirin' penceresi açılır; sütunun üstünden alan seçilir",
-  "Ana ekranda yalnızca küçük eşleme özeti ve 'Sütunları düzenle' düğmesi kalır",
-  "TOPLAM / GENEL TOPLAM satırları otomatik atlanır; bir alan yalnızca tek sütuna atanır"
+  "Defterler ve raporlarda Yazdır / PDF / Word / Excel / CSV çıktı menüsü; A4'e uygun düzen, sayfa devir satırları",
+  "Yevmiye, Defter-i Kebir (aylık toplu / ayrıntılı) ve Muavin defteri muhasebe standardına uygun sütun ve düzenle yeniden yazıldı",
+  "Menü ve düğme ikonları yenilendi"
  ]
 }

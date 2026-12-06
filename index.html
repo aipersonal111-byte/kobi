@@ -147,6 +147,10 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .pdoc{position:relative}.pdoc .fuy{margin-top:18px;padding-top:8px;border-top:1px solid #bbb;color:#444;font-size:calc(10.5px*var(--z))}
 .pdoc .wmk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;overflow:hidden}.pdoc .wmk span{transform:rotate(-30deg);font:700 calc(40px*var(--z)) Arial,sans-serif;color:rgba(160,0,0,.16);white-space:nowrap;border:6px solid rgba(160,0,0,.16);padding:8px 24px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .pdoc .ptot{margin:12px 0 0 auto;width:260px}.pdoc .ptot div{display:flex;justify-content:space-between;padding:3px 0}
+.ik svg{display:block;margin:0 auto}.btn .ikn{vertical-align:-3px;margin-right:4px}.hkm .hki{display:flex;gap:9px;align-items:center;padding:8px 12px;border-radius:7px;cursor:pointer}.hkm .hki:hover{background:var(--pri2)}
+.cktbl{width:100%;border-collapse:collapse;font-size:calc(13px*var(--z))}.cktbl th{background:var(--bg);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.cktbl td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}.cktbl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cktbl tr.ck-top td{border-top:1.5px solid #9aa4b2}.cktbl tr.ck-i td{color:var(--mut);font-style:italic;font-size:.93em}.cktbl tr.ck-sum td,.cktbl tr.ck-b td{font-weight:700;background:var(--bg)}.cktbl tr.ck-grp td{font-weight:700;background:var(--pri2)}.cktbl td{white-space:pre-wrap}.ck-h{margin:14px 0 6px}
+@media print{.ckdoc{font:9pt Arial,Helvetica,sans-serif;color:#000}.ckdoc .ckbas{font-size:14pt;margin:6px 0}.ckdoc .ckalt{font-size:9pt;margin-bottom:8px}.ckdoc .ckalt td{padding:1px 14px 1px 0}.ckdoc .ckust{display:flex;gap:10px;align-items:center}.ckdoc .cktbl{font-size:8pt}.ckdoc .cktbl th{background:#e6e6e6!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:3px 4px;border:1px solid #999}.ckdoc .cktbl td{padding:2px 4px;border:0;border-bottom:.5pt solid #ccc}.ckdoc .cktbl thead{display:table-header-group}.ckdoc .cktbl tr{page-break-inside:avoid}.ckdoc .cktbl tr.ck-sum td,.ckdoc .cktbl tr.ck-grp td{background:#f0f0f0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media print{body{background:#fff}#printArea img{-webkit-print-color-adjust:exact;print-color-adjust:exact}#app,#modal,#toast,#giris{display:none!important}#printArea{display:block}}
 @media(max-width:860px){#app{grid-template-columns:1fr}#side{position:fixed;left:-260px;width:250px;z-index:30;transition:left .2s}#app.menu #side{left:0}#top .burger{display:inline-flex}#view{padding:14px 12px 60px}}
 
@@ -265,7 +269,7 @@ gorunumUygula();
  fonksiyon ekleyin (data-act="eylemAdı"). Kayıtlar mutlaka fisYaz() ile
  yevmiye fişi üretir; böylece mizan/bilanço/gelir tablosu otomatik güncellenir.
  ===================================================================== */
-const APP_VER='3.6';
+const APP_VER='3.7';
 const DB_SEMA=6; /* veri şeması: yeni alan/yapı eklenince artırın; uyumla() eski veriyi yükseltir */
 let SALT=false;
 let S=null;
@@ -1036,11 +1040,11 @@ function rCariDetay(id){
   return`<div class="bar"><a class="btn" href="#/cariler">← Cariler</a><span style="display:inline-flex;align-items:center;gap:8px"><span class="tag ${g.yon==='alacak'?'grn':g.yon==='borc'?'amb':'blu'}" style="font-size:calc(13px*var(--z));padding:3px 11px">${esc(grupKisa(g))}</span><b style="font-size:17px">${esc(c.ad)}</b></span><span class="sp"></span>${yA?`<button class="btn" data-act="faturaYeni" data-t="satis" data-c="${id}">+ Satış Faturası</button>`:''}${yB?`<button class="btn" data-act="faturaYeni" data-t="alis" data-c="${id}">+ Alış Faturası</button>`:''}<button class="btn ${yA?'pri':''}" data-act="tahsilatYeni" data-t="tahsilat" data-c="${id}" title="${yA?'Müşteriden para alın':'Tedarikçiden alış iadesi tutarını geri tahsil edin'}">${yA?'Tahsilat Al':'İade Tahsil Et'}</button><button class="btn ${yA?'':'pri'}" data-act="tahsilatYeni" data-t="odeme" data-c="${id}" title="${yB?'Tedarikçiye ödeme yapın':'Müşteriye satış iadesi / fazla tahsilatı geri ödeyin'}">${yB?'Ödeme Yap':'İade Öde'}</button><button class="btn" data-act="cariMesaj" data-id="${id}">Hatırlatma / Mutabakat</button><button class="btn" data-act="cariDuzenle" data-id="${id}">Düzenle</button></div>
   <div class="grid g4"><div class="card kpi"><div class="l">Alacağımız</div><div class="v pos">${money(b.alacak)}</div></div><div class="card kpi"><div class="l">Borcumuz</div><div class="v neg">${money(b.borc)}</div></div><div class="card kpi"><div class="l">Vade · ${esc(grupKisa(g))}</div><div class="v">${c.vadeGun||0} gün</div><div class="s">${esc(c.tel)} ${esc(c.email)}</div></div></div>
   <h3>Açık faturalar</h3>${tblA(['Fatura','Tür','Tarih','Vade','Toplam','Kalan'],acik.map(x=>[{h:`<a class="lnk" data-act="faturaGor" data-id="${x.f.id}">${esc(x.f.no)}</a>`},TUR_AD[x.f.tur],tTR(x.f.tarih),tTR(x.f.vade),x.f.toplam,x.k]))}
-  <div class="bar" style="margin-top:18px"><h3 style="margin:0">Cari ekstre</h3><span class="sp"></span><label class="chk">Başlangıç <input type="date" data-f="cariEks.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="cariEks.bit" value="${F.bit}"></label><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">Excel (CSV)</button></div>
+  <div class="bar" style="margin-top:18px"><h3 style="margin:0">Cari ekstre</h3><span class="sp"></span><label class="chk">Başlangıç <input type="date" data-f="cariEks.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="cariEks.bit" value="${F.bit}"></label>${cktBtn()}</div>
   ${F.bas?`<div class="mut" style="margin-bottom:6px">Dönem başı bakiye: ${fmt(e.acilis)}</div>`:''}${UI.cache.html}`;
 }
-ACT.cacheYazdir=()=>yazdir(firmaBaslik()+'<h3>'+esc(UI.cache.baslik)+'</h3>'+UI.cache.html);
-ACT.cacheCsv=()=>indir(UI.cache.baslik.replace(/[^\wÇçĞğİıÖöŞşÜü -]+/g,'')+'.csv',UI.cache.csv);
+ACT.cacheYazdir=el=>ACT.ckt({dataset:{t:'yaz'}});
+ACT.cacheCsv=el=>ACT.ckt({dataset:{t:'csv'}});
 
 /* ---------- FATURALAR ---------- */
 function faturaForm(id,tur0='satis',cariId=''){
@@ -1185,7 +1189,7 @@ function rKasa(){
   const cards=S.kasalar.map(x=>{const b=bak(x.hesapKod);return`<div class="card kpi" style="cursor:pointer;${x.id===F.id?'outline:2px solid var(--pri)':''}" data-act="kasaSec" data-id="${x.id}"><div class="l">${{kasa:'Kasa',banka:'Banka',pos:'POS',kart:'Kredi kartı'}[x.tur]} · ${x.hesapKod}</div><div class="v ${b<0?'neg':''}">${money(b)}</div><div class="s">${esc(x.ad)}</div></div>`}).join('');
   let ek='';
   if(k){const e=ekstre([k.hesapKod],F.bas,F.bit);let run=e.acilis;const rows=e.rows.map(x=>{run=r2(run+x.s.borc-x.s.alacak);return[tTR(x.f.tarih),x.f.no,x.f.aciklama,x.s.borc,x.s.alacak,run]});const head=['Tarih','Fiş','Açıklama','Giriş (Borç)','Çıkış (Alacak)','Bakiye'];UI.cache={baslik:k.ad+' – Hesap Hareketleri',html:tblA(head,rows),csv:csvA(head,rows)};
-   ek=`<div class="bar"><h3 style="margin:0">${esc(k.ad)} hareketleri</h3><span class="sp"></span><label class="chk">Başlangıç <input type="date" data-f="kasa.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="kasa.bit" value="${F.bit}"></label>${k.tur==='banka'?`<button class="btn" data-act="kasaMut" data-id="${k.id}">Ekstre ile karşılaştır</button>`:''}<button class="btn" data-act="kasaDuzenle" data-id="${k.id}">Düzenle</button><button class="btn red" data-act="kasaSil" data-id="${k.id}">Sil</button><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">CSV</button></div>${F.bas?`<div class="mut" style="margin-bottom:6px">Dönem başı bakiye: ${fmt(e.acilis)}</div>`:''}${UI.cache.html}`}
+   ek=`<div class="bar"><h3 style="margin:0">${esc(k.ad)} hareketleri</h3><span class="sp"></span><label class="chk">Başlangıç <input type="date" data-f="kasa.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="kasa.bit" value="${F.bit}"></label>${k.tur==='banka'?`<button class="btn" data-act="kasaMut" data-id="${k.id}">Ekstre ile karşılaştır</button>`:''}<button class="btn" data-act="kasaDuzenle" data-id="${k.id}">Düzenle</button><button class="btn red" data-act="kasaSil" data-id="${k.id}">Sil</button>${cktBtn()}</div>${F.bas?`<div class="mut" style="margin-bottom:6px">Dönem başı bakiye: ${fmt(e.acilis)}</div>`:''}${UI.cache.html}`}
   return kasaAdayHTML()+`<div class="bar"><button class="btn pri" data-act="kasaYeni">+ Hesap Ekle</button><button class="btn" data-act="virman">Virman</button><button class="btn" data-act="posYatis">POS → Banka</button></div><div class="grid g4">${cards}</div>${ek}`;
 }
 ACT.kasaSec=el=>{UI.f.kasa.id=el.dataset.id;render()};
@@ -1732,49 +1736,234 @@ function rYevmiye(){
 ACT.yevTemizle=()=>{UI.f.yev={q:'',ay:'',kaynak:''};render()};
 ACT.yevDaha=()=>{const F=UI.f.yev||(UI.f.yev={});F.lim=(F.lim||300)+300;render()};
 
+/* ---------- İKONLAR (satır çizgili SVG) ---------- */
+const ICN={panel:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+ faturalar:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ cariler:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.2c2.4.3 4 2.2 4 5.3"/>',
+ gelirgider:'<path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/>',
+ kasa:'<path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>',
+ cek:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+ personel:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+ yevmiye:'<rect x="4.5" y="2.5" width="15" height="19" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+ demirbas:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+ icaktar:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/>',
+ ayarlar:'<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ kullanicilar:'<path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.5 7.5-5 7.5-9.5V6z"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c1-2 2.5-3 4.5-3s3.5 1 4.5 3"/>',
+ log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ yazdir:'<path d="M7 9V3h10v6"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+ pdf:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8.5 17v-4.5h1.3a1.4 1.4 0 0 1 0 2.8H8.5M13 17v-4.5M13 12.5h2.2M13 14.8h1.8" stroke-width="1.5"/>',
+ word:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M8 12l1.4 5.5L12 13l2.6 4.5L16 12"/>',
+ excel:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 12.5l6 5.5M15 12.5 9 18"/>',
+ csv:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 10h17M3.5 15h17M9.5 10v9.5"/>'};
+const ICR={defterler:'yevmiye',raporlar:'yevmiye',hesaplar:'yevmiye'};
+const IKR={pdf:'#c0392b',word:'#2b579a',excel:'#1d7a46'};
+function IK(ad,boy){const p=ICN[ad]||ICN[ICR[ad]];if(!p)return'';return`<svg class="ikn" viewBox="0 0 24 24" width="${boy||16}" height="${boy||16}" fill="none" stroke="${IKR[ad]||'currentColor'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`}
+
+/* ---------- STANDART DEFTER DÜZENLERİ (belge modeli) ---------- */
+const bkB=v=>v>0.004?r2(v):'',bkA=v=>v<-0.004?r2(-v):'';
+function maddeHaritasi(){const m={};[...S.fisler].sort(fisSira).forEach((f,i)=>{m[f.id]=i+1});return m}
+function yevmiyeDoc(F){
+  const tum=[...S.fisler].sort(fisSira),rows=[];let tb=0,ta=0,md=0;const mdSay=new Set();
+  const ekle=(no,tarih,satirlar,ac,ref)=>{if((F.bas&&tarih<F.bas)||(F.bit&&tarih>F.bit))return;mdSay.add(no);
+    const s=[...satirlar].sort((a,b)=>((b.borc||0)>0)-((a.borc||0)>0)||cmpKod(a.hesap,b.hesap));
+    s.forEach((x,j)=>{const alc=(x.alacak||0)>0&&!(x.borc>0),ad=(hesapBul(x.hesap)||{}).ad||'';tb+=x.borc||0;ta+=x.alacak||0;
+      rows.push({c:[j===0?String(no):'',j===0?tTR(tarih):'',x.hesap,(alc?'      ':'')+ad,x.borc>0?r2(x.borc):'',x.alacak>0?r2(x.alacak):''],s:j===0?'top':''})});
+    rows.push({c:['','','',(ref?'['+ref+'] ':'')+(ac||''),'',''],s:'i',nd:true})};
+  if(F.mod==='gun'){const gun={};tum.forEach(f=>{(gun[f.tarih]||(gun[f.tarih]={f:[],h:{}})).f.push(f);f.satirlar.forEach(x=>{const o=gun[f.tarih].h[x.hesap]||(gun[f.tarih].h[x.hesap]={hesap:x.hesap,borc:0,alacak:0});o.borc=r2(o.borc+(x.borc||0));o.alacak=r2(o.alacak+(x.alacak||0))})});
+    Object.keys(gun).sort().forEach((t,i)=>{const g=gun[t];ekle(i+1,t,Object.values(g.h),g.f.length+' işlem: '+g.f[0].no+(g.f.length>1?' – '+g.f[g.f.length-1].no:''),'Günlük toplu')})}
+  else tum.forEach((f,i)=>ekle(i+1,f.tarih,f.satirlar,f.aciklama,f.no));
+  tb=r2(tb);ta=r2(ta);
+  return{doc:{baslik:'Yevmiye Defteri',alt:[['Dönem',tTR(F.bas)+' – '+tTR(F.bit)],['Düzen',F.mod==='gun'?'Günlük toplu madde':'Her fiş ayrı madde'],['Madde sayısı',String(mdSay.size)]],yatay:false,
+    bloklar:[{k:'t',head:['Madde No','Tarih','Hesap Kodu','Hesap Adı / Açıklama','Borç','Alacak'],al:['l','l','l','l','r','r'],rows,foot:['','','','GENEL TOPLAM',tb,ta],devir:[4,5]}]},tb,ta,mdSay:mdSay.size,say:rows.filter(r=>r.s!=='i').length}}
+function kebirDoc(F,h,kod){
+  const e=ekstre([kod],F.bas,F.bit),mm=maddeHaritasi(),rows=[];let run=e.acilis,tb=0,ta=0;const mod=F.gor||'ay';
+  rows.push({c:[tTR(F.bas),'','Önceki dönemden devir','','',bkB(run),bkA(run)],s:'b',nd:true});
+  if(mod==='ay'){const ay={};e.rows.forEach(x=>{const k=x.f.tarih.slice(0,7),o=ay[k]||(ay[k]={b:0,a:0,n:0,lo:1e9,hi:0});o.b+=x.s.borc||0;o.a+=x.s.alacak||0;o.n++;const m=mm[x.f.id]||0;o.lo=Math.min(o.lo,m);o.hi=Math.max(o.hi,m)});
+    Object.keys(ay).sort().forEach(k=>{const o=ay[k],b=r2(o.b),a=r2(o.a);tb+=b;ta+=a;run=r2(run+b-a);const y=+k.slice(0,4),m=+k.slice(5,7);let son=new Date(y,m,0).getDate();let t=k+'-'+String(son).padStart(2,'0');if(F.bit&&t>F.bit)t=F.bit;
+      rows.push({c:[tTR(t),o.lo===o.hi?String(o.lo):o.lo+' – '+o.hi,AYLAR[m-1]+' '+y+' ay toplamı ('+o.n+' kayıt)',b||'',a||'',bkB(run),bkA(run)],s:'top'})})}
+  else e.rows.forEach(x=>{const b=x.s.borc||0,a=x.s.alacak||0;tb+=b;ta+=a;run=r2(run+b-a);rows.push({c:[tTR(x.f.tarih),String(mm[x.f.id]||''),(x.f.aciklama||'')+(x.s.hesap!==kod?' ['+x.s.hesap+']':''),b||'',a||'',bkB(run),bkA(run)],s:''})});
+  tb=r2(tb);ta=r2(ta);const son=r2(e.acilis+tb-ta);
+  return{baslik:'Defter-i Kebir',alt:[['Hesap kodu',h.kod],['Hesap adı',h.ad],['Dönem',tTR(F.bas)+' – '+tTR(F.bit)],['Görünüm',mod==='ay'?'Aylık toplu':'Ayrıntılı']],yatay:false,
+    bloklar:[{k:'t',head:['Tarih','Yevmiye Madde No','Açıklama','Borç','Alacak','Borç Bakiye','Alacak Bakiye'],al:['l','l','l','r','r','r','r'],rows,foot:['','','GENEL TOPLAM',tb,ta,bkB(son),bkA(son)],devir:[3,4]}]}}
+function muavinDoc(F,ana){
+  const tum=[...S.fisler].sort(fisSira),mm=maddeHaritasi(),hs=[...S.hesaplar].filter(h=>altMi(h.kod,ana.kod)).sort((a,b)=>cmpKod(a.kod,b.kod)),rows=[];let gb=0,ga=0,n=0;
+  hs.forEach(h=>{let ac=0,tb=0,ta=0;const mv=[];tum.forEach(f=>f.satirlar.forEach(x=>{if(x.hesap!==h.kod)return;if(F.bas&&f.tarih<F.bas){ac+=(x.borc||0)-(x.alacak||0);return}if(F.bit&&f.tarih>F.bit)return;mv.push([f,x])}));
+    ac=r2(ac);if(!mv.length&&Math.abs(ac)<0.005)return;n++;let run=ac;rows.push({c:[h.kod+'  '+h.ad],s:'grp'});
+    rows.push({c:[tTR(F.bas),'','','Önceki dönemden devir','','',bkB(ac),bkA(ac)],s:'b',nd:true});
+    mv.forEach(([f,x])=>{run=r2(run+(x.borc||0)-(x.alacak||0));tb+=x.borc||0;ta+=x.alacak||0;rows.push({c:[tTR(f.tarih),String(mm[f.id]||''),f.no,f.aciklama||'',x.borc>0?r2(x.borc):'',x.alacak>0?r2(x.alacak):'',bkB(run),bkA(run)],s:''})});
+    tb=r2(tb);ta=r2(ta);gb+=tb;ga+=ta;rows.push({c:['','','','HESAP TOPLAMI',tb,ta,bkB(run),bkA(run)],s:'sum'})});
+  gb=r2(gb);ga=r2(ga);
+  return{n,doc:{baslik:'Muavin Defteri',alt:[['Ana hesap',ana.kod+' '+ana.ad],['Dönem',tTR(F.bas)+' – '+tTR(F.bit)],['Hesap sayısı',String(n)]],yatay:true,
+    bloklar:[{k:'t',head:['Tarih','Madde No','Fiş No','Açıklama','Borç','Alacak','Borç Bakiye','Alacak Bakiye'],al:['l','l','l','l','r','r','r','r'],rows,foot:['','','','GENEL TOPLAM',gb,ga,'',''],devir:[4,5]}]}}}
+
+/* ---------- ÇIKTI SİSTEMİ: Yazdır / PDF / Word / Excel ---------- */
+/* Belge modeli: {baslik, alt:[[etiket,değer]], yatay, bloklar:[{k:'h',t}|{k:'p',t}|{k:'t',head,al,rows:[{c:[],s}],foot,devir}]}
+   satır stilleri: ''|'top' (madde başı çizgi)|'i' (açıklama)|'b'|'sum' (toplam)|'grp' (hesap başlığı, tüm sütunu kaplar). nd:true → sayfa devrine katılmaz */
+const CK_NUM=/^-?\d{1,3}(\.\d{3})*,\d{2}$|^-?\d+,\d{2}$/;
+const ckSay=v=>typeof v==='number'?fmt(v):String(v??'');
+const ckNum=v=>{if(typeof v==='number')return v;const s=String(v??'').trim();if(CK_NUM.test(s))return Number(s.replace(/\./g,'').replace(',','.'));return null};
+function ckDosyaAd(d,uz){return (d.baslik||'cikti').replace(/[^\wÇçĞğİıÖöŞşÜü ()-]+/g,'').trim().replace(/\s+/g,' ').slice(0,80)+'.'+uz}
+function ckIndir(ad,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=ad;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+function ckUst(d){const F=S.firma||{};const alt=[];if(F.ad)alt.push(['Firma',F.ad]);if(F.vkn||F.vd)alt.push(['Vergi',[F.vd?F.vd+' V.D.':'',F.vkn?'No: '+F.vkn:''].filter(Boolean).join(' · ')]);return[...alt,...(d.alt||[]),['Düzenleme tarihi',tTR(bugun())]]}
+/* HTML → belge (mevcut raporlar için genel dönüştürücü) */
+function ckHtmlDoc(baslik,html,csv){
+  const d={baslik,alt:[],yatay:false,bloklar:[]};
+  if(html){const K=document.createElement('div');K.innerHTML=html;
+    const gez=n=>{[...n.children].forEach(e=>{const tg=e.tagName;
+      if(tg==='TABLE'){const th=[...e.querySelectorAll('thead th')].map(x=>x.textContent.trim());const al=[...e.querySelectorAll('thead th')].map(x=>x.classList.contains('r')?'r':'l');
+        const rows=[...e.querySelectorAll('tbody tr')].filter(r=>!r.querySelector('td.bos')).map(r=>({c:[...r.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()),s:/\b(tot|sum|top|b)\b/.test(r.className)?'sum':''}));
+        const ft=e.querySelector('tfoot tr');d.bloklar.push({k:'t',head:th,al,rows,foot:ft?[...ft.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()):null});}
+      else if(e.querySelector&&e.querySelector('table'))gez(e);
+      else if(/^H[1-6]$/.test(tg)){const t=e.textContent.trim();if(t)d.bloklar.push({k:'h',t})}
+      else if(!/^(BUTTON|SCRIPT|STYLE|SELECT|INPUT|LABEL)$/.test(tg)&&!e.classList.contains('bar')){const t=e.textContent.replace(/\s+/g,' ').trim();if(t&&!/çift tıklayın|sağ tıklayın/.test(t))d.bloklar.push({k:'p',t})}})};
+    gez(K)}
+  else if(csv){const sat=csv.split(/\r?\n/).map(l=>{const r=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===';'){r.push(c);c=''}else c+=ch}r.push(c);return r});
+    if(sat.length)d.bloklar.push({k:'t',head:sat[0],al:sat[0].map(()=> 'l'),rows:sat.slice(1).map(c=>({c,s:''})),foot:null})}
+  d.bloklar.forEach(b=>{if(b.k!=='t')return;const n=b.head.length;b.al=b.al&&b.al.length===n?b.al:Array(n).fill('l');
+    b.al=b.al.map((a,j)=>b.rows.length&&b.rows.every(r=>!r.c[j]||ckNum(r.c[j])!==null)&&b.rows.some(r=>ckNum(r.c[j])!==null)?'r':a);
+    if(n>7)d.yatay=true});
+  return d}
+function ckDoc(){const C=UI.cache||{};return C.doc||ckHtmlDoc(C.baslik||'Rapor',C.html,C.csv)}
+/* ekran / yazdırma HTML */
+function ckTabloHtml(b,lim){let say=0;const sut=b.head.length;
+  const hc=(c,j)=>`<td class="${b.al[j]==='r'?'r':''}">${esc(ckSay(c)).replace(/^( +)/,m=>'&nbsp;'.repeat(m.length))}</td>`;
+  const body=b.rows.map(r=>{if(lim&&++say>lim)return'';if(r.s==='grp')return`<tr class="ck-grp"><td colspan="${sut}">${esc(r.c[0])}</td></tr>`;return`<tr class="ck-${r.s||'n'}">${r.c.map(hc).join('')}</tr>`}).join('')||`<tr><td colspan="${sut}" class="bos">Kayıt yok</td></tr>`;
+  const ft=b.foot?`<tfoot><tr class="ck-sum">${b.foot.map(hc).join('')}</tr></tfoot>`:'';
+  return`<table class="cktbl"><thead><tr>${b.head.map((h,j)=>`<th class="${b.al[j]==='r'?'r':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody>${ft}</table>`}
+function ckHtml(d,o={}){return d.bloklar.map(b=>b.k==='h'?`<h3 class="ck-h">${esc(b.t)}</h3>`:b.k==='p'?`<p class="ck-p">${esc(b.t)}</p>`:(o.ekran?'<div class="tw">':'')+ckTabloHtml(b,o.limit)+(o.ekran?'</div>':'')).join('')}
+function ckYazdirHtml(d){const U=ckUst(d);return`<div class="ckdoc"><div class="ckust">${logoImg(46)}<div class="ckfirma"><b>${esc((S.firma||{}).ad||'Firma')}</b></div></div><h2 class="ckbas">${esc(d.baslik)}</h2><table class="ckalt">${U.filter(x=>x[0]!=='Firma').map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>${ckHtml(d)}</div>`}
+/* kolon genişlikleri (pt): sayısal sütunlar içeriğine göre sabit, metin sütunları kalan alana dağılır */
+let _ckCtx=null;function ckOlc(s,kal,pt){_ckCtx=_ckCtx||document.createElement('canvas').getContext('2d');_ckCtx.font=`${kal==='b'?'bold ':kal==='i'?'italic ':''}100px Helvetica,Arial,"Liberation Sans",sans-serif`;return _ckCtx.measureText(String(s)).width*pt/100}
+function ckGenis(b,avail,pt){const n=b.head.length,nat=Array(n).fill(0),min=Array(n).fill(0);
+  const gor=(v,j,kal)=>{const t=ckSay(v);nat[j]=Math.max(nat[j],ckOlc(t,kal,pt));t.split(/\s+/).forEach(w=>{min[j]=Math.max(min[j],ckOlc(w.slice(0,14),kal,pt))})};
+  b.head.forEach((h,j)=>gor(h,j,'b'));b.rows.slice(0,600).forEach(r=>{if(r.s!=='grp')r.c.forEach((v,j)=>gor(v,j,r.s==='sum'||r.s==='b'?'b':''))});if(b.foot)b.foot.forEach((v,j)=>gor(v,j,'b'));
+  const pad=7,w=nat.map((x,j)=>x+pad);let sabit=0,metin=0;const num=b.al.map(a=>a==='r');
+  num.forEach((m,j)=>{if(m)sabit+=w[j];else metin+=w[j]});const kal=avail-sabit;
+  if(kal<=0)return w.map(x=>x*avail/w.reduce((a,c)=>a+c,0));
+  return w.map((x,j)=>num[j]?x:Math.max(min[j]+pad,x*kal/metin)).map((x,j,a)=>{return x});}
+/* ---- PDF ---- */
+function pdfYaz(d){
+  const A4=[595.28,841.89],[PW,PH]=d.yatay?[A4[1],A4[0]]:A4,M=34,pt=8.5,lh=10.2,pad=2.4,gen=PW-2*M;
+  const KOD={'Ğ':128,'ğ':129,'İ':130,'ı':131,'Ş':132,'ş':133,'−':45,'–':45,'—':45,'’':39,'‘':39,'“':34,'”':34,'₺':84,'…':46};
+  const hx=s=>{let o='';for(const ch of String(s)){let c=ch.charCodeAt(0);if(KOD[ch]!==undefined)c=KOD[ch];else if(c>255)continue;else if(c>=128&&c<160)c=63;o+=(c<16?'0':'')+c.toString(16)}return'<'+o+'>'};
+  const sf=n=>(Math.round(n*100)/100).toString();
+  const U=ckUst(d);let sayfalar=[],ops=[],y=0,sBas=true;
+  const yeni=()=>{ops=[];sayfalar.push(ops);y=PH-M-12;
+    // üst bilgi (her sayfa)
+    ops.push(`BT /F2 8 Tf ${sf(M)} ${sf(PH-M+6)} Td ${hx(((S.firma||{}).ad||'Firma'))} Tj ET`);const sg=d.baslik;const w=ckOlc(sg,'',8);ops.push(`BT /F1 8 Tf ${sf(PW-M-w)} ${sf(PH-M+6)} Td ${hx(sg)} Tj ET`);ops.push(`0.6 G 0.5 w ${sf(M)} ${sf(PH-M+1)} m ${sf(PW-M)} ${sf(PH-M+1)} l S 0 G`)};
+  const yaz=(x,yy,t,f,boyut)=>ops.push(`BT /${f} ${boyut||pt} Tf ${sf(x)} ${sf(yy)} Td ${hx(t)} Tj ET`);
+  const sar=(t,w,kal)=>{const out=[];String(t).split('\n').forEach(par=>{let cur='';par.split(/(\s+)/).forEach(tok=>{if(!tok)return;if(ckOlc(cur+tok,kal,pt)<=w||!cur.trim()){cur+=tok;
+        while(ckOlc(cur,kal,pt)>w&&cur.length>1){let k=cur.length-1;while(k>1&&ckOlc(cur.slice(0,k),kal,pt)>w)k--;out.push(cur.slice(0,k));cur=cur.slice(k)}}
+      else{out.push(cur.replace(/\s+$/,''));cur=tok.replace(/^\s+/,'')}});out.push(cur.replace(/\s+$/,''))});return out.length?out:['']};
+  yeni();
+  // başlık bloğu (ilk sayfa)
+  yaz(M,y,d.baslik,'F2',13);y-=17;
+  U.filter(x=>x[0]!=='Firma').forEach(([a,b])=>{yaz(M,y,a+':','F2',8.5);yaz(M+92,y,b,'F1',8.5);y-=11.5});y-=6;
+  const alt=M+16;
+  d.bloklar.forEach(b=>{
+    if(b.k==='h'){if(y<alt+40)yeni();y-=4;yaz(M,y,b.t,'F2',10.5);y-=14;return}
+    if(b.k==='p'){sar(b.t,gen,'').forEach(l=>{if(y<alt+14)yeni();yaz(M,y,l,'F1',9);y-=12});y-=3;return}
+    const cw=ckGenis(b,gen,pt),tw=cw.reduce((a,c)=>a+c,0),k=gen/tw,W=cw.map(x=>x*k),X=[];let ax=M;W.forEach(x=>{X.push(ax);ax+=x});
+    const dv=b.devir||[],topl=dv.map(()=>0);let sayfaIlk=true;
+    const bas=()=>{const h=lh+pad*2;ops.push(`0.90 g ${sf(M)} ${sf(y-h+lh*0.62+2)} ${sf(gen)} ${sf(h)} re f 0 g`);
+      b.head.forEach((t,j)=>{const w=ckOlc(t,'b',pt);yaz(b.al[j]==='r'?X[j]+W[j]-pad-w:X[j]+pad,y-lh*0.62+4-2+1,t,'F2')});
+      ops.push(`0.5 w ${sf(M)} ${sf(y-h+lh*0.62+2)} m ${sf(M+gen)} ${sf(y-h+lh*0.62+2)} l S`);y-=h};
+    const devirSatir=(etiket,topV)=>{const h=lh+pad*2-2;ops.push(`0.96 g ${sf(M)} ${sf(y-h+lh*0.62+1)} ${sf(gen)} ${sf(h)} re f 0 g`);
+      const ej=b.al.findIndex((a,j)=>dv.length&&j===dv[0]-1)>=0?dv[0]-1:0;const w=ckOlc(etiket,'b',pt);yaz(X[ej]+W[ej]-pad-w,y-lh*0.62+3,etiket,'F2');
+      dv.forEach((j,i)=>{const t=fmt(topV[i]);const w2=ckOlc(t,'b',pt);yaz(X[j]+W[j]-pad-w2,y-lh*0.62+3,t,'F2')});y-=h};
+    const sat=(r,foot)=>{const kal=(r.s==='sum'||r.s==='b'||foot)?'b':r.s==='i'?'i':'';const F=kal==='b'?'F2':kal==='i'?'F3':'F1';
+      if(r.s==='grp'){const h=lh+pad*2;ops.push(`0.88 0.92 0.97 rg ${sf(M)} ${sf(y-h+lh*0.62+2)} ${sf(gen)} ${sf(h)} re f 0 g`);yaz(M+pad,y-lh*0.62+3,r.c[0],'F2');y-=h;return}
+      const hc=r.c.map((v,j)=>sar(ckSay(v).replace(/^( +)/,m=>m),W[j]-2*pad,kal)),n=Math.max(...hc.map(x=>x.length)),h=n*lh+pad*2-1;
+      if(r.s==='sum'||foot)ops.push(`0.96 g ${sf(M)} ${sf(y-h+lh*0.62+2)} ${sf(gen)} ${sf(h)} re f 0 g`);
+      if(r.s==='top')ops.push(`0.75 G 0.4 w ${sf(M)} ${sf(y+lh*0.62+2)} m ${sf(M+gen)} ${sf(y+lh*0.62+2)} l S 0 G`);
+      hc.forEach((ls,j)=>ls.forEach((l,i)=>{const w=ckOlc(l,kal,pt);const yy=y-lh*0.62+3-i*lh;if(r.s==='i')ops.push('0.35 g');yaz(b.al[j]==='r'?X[j]+W[j]-pad-w:X[j]+pad,yy,l,F);if(r.s==='i')ops.push('0 g')}));
+      ops.push(`0.85 G 0.3 w ${sf(M)} ${sf(y-h+lh*0.62+2)} m ${sf(M+gen)} ${sf(y-h+lh*0.62+2)} l S 0 G`);y-=h;return h};
+    const olcH=r=>{if(r.s==='grp')return lh+pad*2;const kal=(r.s==='sum'||r.s==='b')?'b':r.s==='i'?'i':'';return Math.max(...r.c.map((v,j)=>sar(ckSay(v),W[j]-2*pad,kal).length))*lh+pad*2-1};
+    const devH=dv.length?lh+pad*2-2:0;
+    if(y<alt+60)yeni();bas();
+    b.rows.forEach((r,ri)=>{const h=olcH(r)+(r.s==='i'&&0);
+      if(y-h<alt+devH+4){if(dv.length){devirSatir('Sonraki sayfaya devir',topl)}yeni();bas();if(dv.length)devirSatir('Önceki sayfadan devir',topl)}
+      sat(r);if(dv.length&&!r.nd&&r.s!=='grp'&&r.s!=='sum')dv.forEach((j,i)=>{const v=ckNum(r.c[j]);if(v!==null)topl[i]=r2(topl[i]+v)})});
+    if(b.foot){const r={c:b.foot,s:'sum'};const h=olcH(r);if(y-h<alt+4){yeni();bas()}sat(r,true)}
+    y-=8});
+  const N=sayfalar.length;
+  sayfalar.forEach((o,i)=>{const t=`Sayfa ${i+1} / ${N}`,w=ckOlc(t,'',8);o.push(`0.6 G 0.5 w ${sf(M)} ${sf(M-6)} m ${sf(PW-M)} ${sf(M-6)} l S 0 G`);o.push(`BT /F1 8 Tf ${sf(PW-M-w)} ${sf(M-17)} Td ${hx(t)} Tj ET`);o.push(`BT /F1 8 Tf ${sf(M)} ${sf(M-17)} Td ${hx('Kobi Defter · '+tTR(bugun()))} Tj ET`)});
+  // nesneler
+  const ob=[];const ekle=s=>{ob.push(s);return ob.length};
+  ekle('<< /Type /Catalog /Pages 2 0 R >>');ekle('');// 2 pages (sonra)
+  const enc='<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [128 /Gbreve /gbreve /Idotaccent /dotlessi /Scedilla /scedilla] >>';
+  ekle(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding ${enc} >>`);ekle(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding ${enc} >>`);ekle(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Oblique /Encoding ${enc} >>`);
+  const kids=[];sayfalar.forEach(o=>{const ic=o.join('\n');const c=ekle(`<< /Length ${ic.length} >>\nstream\n${ic}\nendstream`);const p=ekle(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${sf(PW)} ${sf(PH)}] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents ${c} 0 R >>`);kids.push(p+' 0 R')});
+  ob[1]=`<< /Type /Pages /Count ${N} /Kids [${kids.join(' ')}] >>`;
+  const info=ekle(`<< /Title ${hx(d.baslik)} /Producer (Kobi Defter) >>`);
+  let out='%PDF-1.4\n';const off=[];ob.forEach((s,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${s}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${ob.length+1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const u=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u[i]=out.charCodeAt(i)&255;return new Blob([u],{type:'application/pdf'})}
+/* ---- WORD (.docx) ---- */
+function docxYaz(d){const X=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),enc=new TextEncoder();
+  const PWd=d.yatay?16838:11906,PHd=d.yatay?11906:16838,mar=720,gen=PWd-2*mar,U=ckUst(d);
+  const par=(t,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.b||0}" w:after="${o.a??60}"/>${o.al?`<w:jc w:val="${o.al}"/>`:''}</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${o.bold?'<w:b/>':''}${o.i?'<w:i/>':''}<w:sz w:val="${o.sz||18}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+  let g=par((S.firma||{}).ad||'Firma',{bold:1,sz:24,a:40})+par(d.baslik,{bold:1,sz:28,a:80})+U.filter(x=>x[0]!=='Firma').map(x=>par(x[0]+': '+x[1],{sz:18,a:20})).join('')+par('',{a:80});
+  d.bloklar.forEach(b=>{if(b.k==='h'){g+=par(b.t,{bold:1,sz:22,b:160,a:80});return}if(b.k==='p'){g+=par(b.t,{sz:18});return}
+    const cw=ckGenis(b,gen/20,8.5),tw=cw.reduce((a,c)=>a+c,0),W=cw.map(x=>Math.round(x*gen/tw));
+    const hu=(t,j,o={})=>`<w:tc><w:tcPr><w:tcW w:w="${o.span?gen:W[j]}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${b.head.length}"/>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}</w:tcPr>${par(ckSay(t),{al:b.al[j]==='r'?'right':'left',bold:o.bold,i:o.i,sz:17,a:0})}</w:tc>`;
+    const tr=(c,o={})=>`<w:tr><w:trPr><w:cantSplit/>${o.hdr?'<w:tblHeader/>':''}</w:trPr>${o.grp?hu(c[0],0,{span:1,fill:'DCE6F2',bold:1}):c.map((v,j)=>hu(v,j,o)).join('')}</w:tr>`;
+    g+=`<w:tbl><w:tblPr><w:tblW w:w="${gen}" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`).join('')}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${W.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>`+tr(b.head,{hdr:1,bold:1,fill:'E6E6E6'})+b.rows.map(r=>r.s==='grp'?tr(r.c,{grp:1}):tr(r.c,{bold:r.s==='sum'||r.s==='b',i:r.s==='i',fill:r.s==='sum'?'F2F2F2':''})).join('')+(b.foot?tr(b.foot,{bold:1,fill:'F2F2F2'}):'')+'</w:tbl>'+par('',{a:120})});
+  const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${ns}><w:body>${g}<w:sectPr><w:footerReference w:type="default" r:id="rId1"/><w:pgSz w:w="${PWd}" w:h="${PHd}"${d.yatay?' w:orient="landscape"':''}/><w:pgMar w:top="${mar}" w:right="${mar}" w:bottom="${mar}" w:left="${mar}" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const fr=t=>`<w:r><w:rPr><w:sz w:val="16"/></w:rPr>${t}</w:r>`;
+  const foot=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr ${ns}><w:p><w:pPr><w:jc w:val="right"/></w:pPr>${fr('<w:t xml:space="preserve">Kobi Defter · Sayfa </w:t>')}${fr('<w:fldChar w:fldCharType="begin"/>')}${fr('<w:instrText xml:space="preserve"> PAGE </w:instrText>')}${fr('<w:fldChar w:fldCharType="separate"/>')}${fr('<w:t>1</w:t>')}${fr('<w:fldChar w:fldCharType="end"/>')}</w:p></w:ftr>`;
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const F=[{n:'[Content_Types].xml',x:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'},
+    {n:'_rels/.rels',x:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {n:'word/_rels/document.xml.rels',x:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>'},
+    {n:'word/document.xml',x:doc},{n:'word/footer1.xml',x:foot}];
+  return new Blob([zipStore(F.map(f=>({n:f.n,d:enc.encode(f.x)})))],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+/* ---- EXCEL ---- */
+function ckXlsx(d){const R=[],bold=new Set();const ek=(r,b)=>{if(b)bold.add(R.length);R.push(r)};
+  ek([(S.firma||{}).ad||'Firma'],1);ek([d.baslik],1);ckUst(d).filter(x=>x[0]!=='Firma').forEach(x=>ek([x[0],x[1]]));ek([]);
+  d.bloklar.forEach(b=>{if(b.k==='h'){ek([b.t],1);return}if(b.k==='p'){ek([b.t]);return}
+    ek(b.head,1);b.rows.forEach(r=>{const c=r.s==='grp'?[r.c[0]]:r.c.map(v=>{const n=ckNum(v);return n!==null&&v!==''?n:String(v??'').replace(/^( +)/,'')});ek(c,r.s==='sum'||r.s==='b'||r.s==='grp')});if(b.foot)ek(b.foot.map(v=>{const n=ckNum(v);return n!==null&&v!==''?n:String(v??'')}),1);ek([])});
+  return xlsxYaz([{ad:d.baslik.slice(0,28),duz:true,bold,rows:R}])}
+/* ---- menü ---- */
+const cktBtn=()=>`<button class="btn" data-act="cktMenu">${IK('yazdir')} Yazdır / Dışa aktar ▾</button>`;
+ACT.cktMenu=el=>{const var_=document.getElementById('cktmenu');if(var_){var_.remove();return}const r=el.getBoundingClientRect(),m=document.createElement('div');m.id='cktmenu';m.className='hkm';
+  m.innerHTML=[['yaz','yazdir','Yazdır'],['pdf','pdf','PDF olarak indir'],['docx','word','Word (.docx)'],['xlsx','excel','Excel (.xlsx)'],['csv','csv','CSV']].map(([t,i,ad])=>`<div class="hki" data-act="ckt" data-t="${t}">${IK(i)}<span>${ad}</span></div>`).join('');
+  document.body.appendChild(m);m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,Math.min(r.left,innerWidth-m.offsetWidth-8))+'px'};
+document.addEventListener('click',e=>{const m=document.getElementById('cktmenu');if(m&&!(e.target.closest&&e.target.closest('[data-act=cktMenu]')))m.remove()});
+ACT.ckt=el=>{const t=el.dataset.t,d=ckDoc();try{
+  if(t==='yaz'){let st=document.getElementById('pgStyle');if(!st){st=document.createElement('style');st.id='pgStyle';document.head.appendChild(st)}st.textContent=`@page{size:A4 ${d.yatay?'landscape':'portrait'};margin:12mm}`;yazdir(ckYazdirHtml(d))}
+  else if(t==='pdf')ckIndir(ckDosyaAd(d,'pdf'),pdfYaz(d));
+  else if(t==='docx')ckIndir(ckDosyaAd(d,'docx'),docxYaz(d));
+  else if(t==='xlsx')ckIndir(ckDosyaAd(d,'xlsx'),ckXlsx(d));
+  else if(t==='csv'&&UI.cache&&UI.cache.csv)indir(ckDosyaAd(d,'csv'),UI.cache.csv);
+  else if(t==='csv'){const R=[];d.bloklar.forEach(b=>{if(b.k==='t'){R.push(csvA(b.head,b.rows.map(r=>r.c),b.foot))}});indir(ckDosyaAd(d,'csv'),R.join('\r\n\r\n'))}
+ }catch(e){toast('Çıktı hazırlanamadı: '+e.message)}};
+
 /* ---------- DEFTER-İ KEBİR ---------- */
 function kebirGovde(){
-  const F=UI.f.kebir||(UI.f.kebir={h:'120',bas:S.ayar.yil+'-01-01',bit:S.ayar.yil+'-12-31'});const kod=F.h.trim().split(/\s+/)[0];const h=hesapBul(kod);
+  const F=UI.f.kebir||(UI.f.kebir={h:'120',bas:S.ayar.yil+'-01-01',bit:S.ayar.yil+'-12-31'});if(!F.gor)F.gor='ay';const kod=F.h.trim().split(/\s+/)[0];const h=hesapBul(kod);
   let html='<div class="card mut">Hesap seçin.</div>';
-  if(h){const e=ekstre([kod],F.bas,F.bit);let run=e.acilis;const rows=e.rows.map(x=>{run=r2(run+x.s.borc-x.s.alacak);return[tTR(x.f.tarih),x.f.no,x.s.hesap,x.f.aciklama,x.s.borc,x.s.alacak,run]});
-    const tb=e.rows.reduce((t,x)=>t+x.s.borc,0),ta=e.rows.reduce((t,x)=>t+x.s.alacak,0);const head=['Tarih','Fiş','Hesap','Açıklama','Borç','Alacak','Bakiye (B−A)'];
-    UI.cache={baslik:'Defter-i Kebir – '+h.kod+' '+h.ad+' ('+tTR(F.bas)+' – '+tTR(F.bit)+')',html:tblA(head,rows,['','','','Toplam',tb,ta,r2(e.acilis+tb-ta)]),csv:csvA(head,rows,['','','','Toplam',tb,ta,r2(e.acilis+tb-ta)])};
-    html=`<div class="mut" style="margin-bottom:6px">Dönem başı bakiye: <b>${fmt(e.acilis)}</b></div>${UI.cache.html}`}
-  return `${hesapListe()}<div class="bar"><label class="chk">Hesap <input list="hl" data-f="kebir.h" value="${esc(F.h)}" style="width:300px" placeholder="Kod veya ad…"></label><label class="chk">Başlangıç <input type="date" data-f="kebir.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="kebir.bit" value="${F.bit}"></label><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">CSV</button></div>${html}<p class="mut">Ana hesap kodu (örn. 120) girerseniz alt hesaplar (120.001…) birlikte listelenir.</p>`;
+  if(h){const d=kebirDoc(F,h,kod);UI.cache={baslik:'Defter-i Kebir – '+h.kod+' '+h.ad+' ('+tTR(F.bas)+' – '+tTR(F.bit)+')',doc:d};html=ckHtml(d,{ekran:true,limit:2500})}
+  return `${hesapListe()}<div class="bar"><label class="chk">Hesap <input list="hl" data-f="kebir.h" value="${esc(F.h)}" style="width:260px" placeholder="Kod veya ad…"></label><label class="chk">Başlangıç <input type="date" data-f="kebir.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="kebir.bit" value="${F.bit}"></label><label class="chk">Görünüm <select data-f="kebir.gor"><option value="ay" ${F.gor==='ay'?'selected':''}>Aylık toplu (standart)</option><option value="detay" ${F.gor==='detay'?'selected':''}>Ayrıntılı (her kayıt)</option></select></label><span class="sp"></span>${cktBtn()}</div>${html}<p class="mut">Kebir ana hesap düzeyindedir: ana hesap kodu (örn. 120) girildiğinde alt hesaplar birlikte toplanır. Alt hesap bazlı döküm için Muavin Defteri'ni kullanın.</p>`;
 }
 
 /* ---------- DEFTERLER ---------- */
 const DEFTERLER=[['yevmiye','Yevmiye Defteri'],['muavin','Muavin Defteri'],['kebir','Defter-i Kebir']];
 function yevmiyeDefteri(){
   const F=UI.f.ydef||(UI.f.ydef={bas:S.ayar.yil+'-01-01',bit:S.ayar.yil+'-12-31'});if(!F.mod)F.mod='fis';
-  const tum=[...S.fisler].sort(fisSira);const L=[],csv=[];let tb=0,ta=0,say=0,gos=0,madde=0;
-  const yaz=(md,tarih,no,satirlar,ac)=>{if((F.bas&&tarih<F.bas)||(F.bit&&tarih>F.bit))return;satirlar.forEach((x,j)=>{const ad=(hesapBul(x.hesap)||{}).ad||'';tb+=x.borc||0;ta+=x.alacak||0;say++;madde++;
-      csv.push([md,tTR(tarih),no,x.hesap,ad,ac,x.borc||'',x.alacak||'']);
-      if(gos<2500){gos++;L.push(j===0?[md,tTR(tarih),no,x.hesap,ad,ac,x.borc||'',x.alacak||'']:['','','',x.hesap,ad,'',x.borc||'',x.alacak||''])}})};
-  const mdSay=new Set();
-  if(F.mod==='gun'){const gun={};tum.forEach(f=>{(gun[f.tarih]||(gun[f.tarih]={f:[],h:{}})).f.push(f);f.satirlar.forEach(x=>{const o=gun[f.tarih].h[x.hesap]||(gun[f.tarih].h[x.hesap]={hesap:x.hesap,borc:0,alacak:0});o.borc=r2(o.borc+(x.borc||0));o.alacak=r2(o.alacak+(x.alacak||0))})});
-    Object.keys(gun).sort().forEach((t,i)=>{const g=gun[t],sat=Object.values(g.h).sort((a,b)=>(b.borc>0)-(a.borc>0)||cmpKod(a.hesap,b.hesap));yaz(String(i+1),t,'Günlük toplu ('+g.f.length+' fiş)',sat,g.f.length+' işlem: '+g.f[0].no+(g.f.length>1?' – '+g.f[g.f.length-1].no:''));if(t>=(F.bas||'')&&t<=(F.bit||'9'))mdSay.add(t)})}
-  else tum.forEach((f,i)=>{yaz(String(i+1),f.tarih,f.no,f.satirlar,f.aciklama);if(f.tarih>=(F.bas||'')&&f.tarih<=(F.bit||'9'))mdSay.add(f.id)});
-  tb=r2(tb);ta=r2(ta);const head=['Madde no','Tarih','Fiş no','Hesap kodu','Hesap adı','Açıklama','Borç','Alacak'],tot=['','','','','','Genel toplam',tb,ta];
-  UI.cache={baslik:'Yevmiye Defteri – '+(F.mod==='gun'?'günlük toplu':'fiş bazında')+' ('+tTR(F.bas)+' – '+tTR(F.bit)+')',html:tblA(head,L,tot),csv:csvA(head,csv,tot)};
-  return `<div class="bar"><label class="chk">Başlangıç <input type="date" data-f="ydef.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="ydef.bit" value="${F.bit}"></label><label class="chk">Madde düzeni <select data-f="ydef.mod"><option value="fis" ${F.mod==='fis'?'selected':''}>Her işlem / fiş ayrı madde</option><option value="gun" ${F.mod==='gun'?'selected':''}>Günlük toplu (aynı gün tek madde)</option></select></label><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">CSV</button><span class="sp"></span><span class="mut"><b>${mdSay.size}</b> madde · ${say} satır · Borç <b>${fmt(tb)}</b> · Alacak <b>${fmt(ta)}</b>${Math.abs(tb-ta)>0.004?' · <b style="color:var(--red,#c0392b)">Fark '+fmt(r2(tb-ta))+'</b>':''}</span></div>${L.length?UI.cache.html:'<div class="card mut">Bu tarih aralığında fiş yok.</div>'}${say>gos?`<p class="mut">İlk ${gos} satır gösteriliyor; tamamı için CSV alın veya tarih aralığını daraltın.</p>`:''}<p class="mut">${F.mod==='gun'?'Günlük toplu düzende aynı güne ait tüm işlemler tek yevmiye maddesinde, hesap bazında toplanarak gösterilir; madde numarası gün sırasına göredir. Ayrıntı için "Her işlem / fiş ayrı madde" düzenine veya Yevmiye Fişleri sekmesine bakın.':'Her fiş (işlem) bir yevmiye maddesidir; madde numarası, defterdeki tüm fişlerin tarih sırasına göre sıra numarasıdır ve tarih aralığını değiştirseniz de aynı kalır.'} Kapanış fişleri de dahildir.</p>`;
+  const Y=yevmiyeDoc(F),tb=Y.tb,ta=Y.ta;UI.cache={baslik:'Yevmiye Defteri ('+tTR(F.bas)+' – '+tTR(F.bit)+')',doc:Y.doc};
+  const L=Y.doc.bloklar[0].rows;
+  return `<div class="bar"><label class="chk">Başlangıç <input type="date" data-f="ydef.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="ydef.bit" value="${F.bit}"></label><label class="chk">Madde düzeni <select data-f="ydef.mod"><option value="fis" ${F.mod==='fis'?'selected':''}>Her işlem / fiş ayrı madde</option><option value="gun" ${F.mod==='gun'?'selected':''}>Günlük toplu (aynı gün tek madde)</option></select></label>${cktBtn()}<span class="sp"></span><span class="mut"><b>${Y.mdSay}</b> madde · Borç <b>${fmt(tb)}</b> · Alacak <b>${fmt(ta)}</b>${Math.abs(tb-ta)>0.004?' · <b style="color:var(--red,#c0392b)">Fark '+fmt(r2(tb-ta))+'</b>':''}</span></div>${L.length?ckHtml(Y.doc,{ekran:true,limit:3000}):'<div class="card mut">Bu tarih aralığında fiş yok.</div>'}${L.length>3000?'<p class="mut">Ekranda ilk 3000 satır gösteriliyor; PDF / Word / Excel çıktısında tamamı yer alır.</p>':''}<p class="mut">${F.mod==='gun'?'Günlük toplu düzende aynı güne ait tüm işlemler tek yevmiye maddesinde, hesap bazında toplanır.':'Her fiş bir yevmiye maddesidir; madde numarası tüm fişlerin tarih sırasına göre sıra numarasıdır. Borçlu hesaplar önce, alacaklı hesaplar girintili yazılır; her maddenin altında açıklama ve fiş no görünür.'} PDF çıktısında sayfa sonlarında "Sonraki sayfaya devir / Önceki sayfadan devir" satırları otomatik eklenir.</p>`;
 }
 function muavinDefteri(){
   const F=UI.f.muavin||(UI.f.muavin={h:'120',bas:S.ayar.yil+'-01-01',bit:S.ayar.yil+'-12-31'});const kod=F.h.trim().split(/\s+/)[0];
-  let html='<div class="card mut">Hesap seçin (ana hesap kodu girerseniz alt hesaplar ayrı ayrı listelenir).</div';html+='>';
+  let html='<div class="card mut">Hesap seçin (ana hesap kodu girerseniz alt hesaplar ayrı ayrı listelenir).</div>';
   const ana=hesapBul(kod);
-  if(ana){const tum=[...S.fisler].sort(fisSira);const hs=[...S.hesaplar].filter(h=>altMi(h.kod,kod)).sort((a,b)=>cmpKod(a.kod,b.kod));const rows=[],head=['Hesap','Tarih','Fiş','Açıklama','Borç','Alacak','Bakiye (B−A)'];let gb=0,ga=0,n=0;
-    hs.forEach(h=>{let ac=0,run=0,tb=0,ta=0;const mv=[];
-      tum.forEach(f=>f.satirlar.forEach(x=>{if(x.hesap!==h.kod)return;if(F.bas&&f.tarih<F.bas){ac+=(x.borc||0)-(x.alacak||0);return}if(F.bit&&f.tarih>F.bit)return;mv.push([f,x])}));
-      ac=r2(ac);if(!mv.length&&Math.abs(ac)<0.005)return;run=ac;n++;
-      rows.push([h.kod+' '+h.ad,'','','Devir (dönem başı)','','',ac]);
-      mv.forEach(([f,x])=>{run=r2(run+(x.borc||0)-(x.alacak||0));tb+=x.borc||0;ta+=x.alacak||0;rows.push(['',tTR(f.tarih),f.no,f.aciklama,x.borc||'',x.alacak||'',run])});
-      tb=r2(tb);ta=r2(ta);gb+=tb;ga+=ta;rows.push(['','','','Hesap toplamı',tb,ta,run])});
-    gb=r2(gb);ga=r2(ga);const tot=['','','','Genel toplam',gb,ga,''];
-    UI.cache={baslik:'Muavin Defteri – '+ana.kod+' '+ana.ad+' ('+tTR(F.bas)+' – '+tTR(F.bit)+')',html:tblA(head,rows.slice(0,3000),tot),csv:csvA(head,rows,tot)};
-    html=n?`<div class="mut" style="margin-bottom:6px">${n} hesapta hareket / devir var</div>${UI.cache.html}${rows.length>3000?'<p class="mut">İlk 3000 satır gösteriliyor; tamamı için CSV alın.</p>':''}`:'<div class="card mut">Bu hesapta ve aralıkta hareket yok.</div>'}
+  if(ana){const M=muavinDoc(F,ana);UI.cache={baslik:'Muavin Defteri – '+ana.kod+' '+ana.ad+' ('+tTR(F.bas)+' – '+tTR(F.bit)+')',doc:M.doc};
+    html=M.n?`<div class="mut" style="margin-bottom:6px">${M.n} hesapta hareket / devir var</div>${ckHtml(M.doc,{ekran:true,limit:3000})}${M.doc.bloklar[0].rows.length>3000?'<p class="mut">Ekranda ilk 3000 satır gösteriliyor; çıktıda tamamı yer alır.</p>':''}`:'<div class="card mut">Bu hesapta ve aralıkta hareket yok.</div>'}
   else if(kod)html='<div class="card mut">Hesap bulunamadı.</div>';
-  return `${hesapListe()}<div class="bar"><label class="chk">Hesap <input list="hl" data-f="muavin.h" value="${esc(F.h)}" style="width:300px" placeholder="Kod veya ad…"></label><label class="chk">Başlangıç <input type="date" data-f="muavin.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="muavin.bit" value="${F.bit}"></label><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">CSV</button></div>${html}<p class="mut">Muavin defter, seçilen ana hesabın her alt hesabını ayrı bakiye akışıyla gösterir (örn. 120 → müşteri bazında 120.001, 120.002…).</p>`;
+  return `${hesapListe()}<div class="bar"><label class="chk">Hesap <input list="hl" data-f="muavin.h" value="${esc(F.h)}" style="width:260px" placeholder="Kod veya ad…"></label><label class="chk">Başlangıç <input type="date" data-f="muavin.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="muavin.bit" value="${F.bit}"></label>${cktBtn()}</div>${html}<p class="mut">Muavin defter, seçilen ana hesabın her alt hesabını ayrı bakiye akışıyla gösterir (örn. 120 → müşteri bazında 120.001, 120.002…).</p>`;
 }
 function rDefterler(){
   const F=UI.f.defter||(UI.f.defter={sek:'yevmiye'});
@@ -1868,7 +2057,7 @@ function bakimHTML(){const B=UI.bakim;
   const ozet=nh?`<div class="warn"><b>${nh} hata</b>${nu?' ve '+nu+' uyarı':''} bulundu.</div>`:nu?`<div class="note"><b>Hata yok</b>, ${nu} uyarı var.</div>`:`<div class="note">✓ Hiçbir tutarsızlık bulunmadı.</div>`;
   const rows=B.R.map(x=>[{h:rozet[x.s]},x.g,x.m,x.n,{h:'<span class="mut">'+x.ex.map(esc).join('<br>')+(x.n>x.ex.length?'<br>… +'+(x.n-x.ex.length)+' daha':'')+'</span>'}]);
   UI.cache={baslik:'Veri bakımı raporu',html:'',csv:csvA(['Önem','Grup','Sorun','Adet','Örnekler'],B.R.map(x=>[x.s,x.g,x.m,x.n,x.ex.join(' | ')]))};
-  return ust+ozet+`<div class="card" style="margin-top:10px">${B.R.length?tblA(['','Grup','Sorun','Adet','Örnekler'],rows):''}<div class="bar" style="margin:10px 0 0"><span class="mut">Kontrol zamanı: ${esc(B.tarih)}</span><span class="sp"></span><button class="btn sm" data-act="cacheCsv">Raporu CSV indir</button></div></div><div class="card" style="margin-top:10px"><h3 style="margin-top:0">Veri özeti</h3>${tblA(['Başlık','Değer'],B.bil)}</div>`}
+  return ust+ozet+`<div class="card" style="margin-top:10px">${B.R.length?tblA(['','Grup','Sorun','Adet','Örnekler'],rows):''}<div class="bar" style="margin:10px 0 0"><span class="mut">Kontrol zamanı: ${esc(B.tarih)}</span><span class="sp"></span>${cktBtn()}</div></div><div class="card" style="margin-top:10px"><h3 style="margin-top:0">Veri özeti</h3>${tblA(['Başlık','Değer'],B.bil)}</div>`}
 
 /* ---------- BANKA MUTABAKATI ---------- */
 function mutabakat(){const A=IMP.ayar,k=kasaBul(A.kasaId);if(!k)return null;const R=icBankaAnaliz().filter(x=>x.yon&&x.tarih);if(!R.length)return null;
@@ -1889,7 +2078,7 @@ function mutabakat(){const A=IMP.ayar,k=kasaBul(A.kasaId);if(!k)return null;cons
   const t2=fazla.length?`<h3 style="margin:16px 0 6px">Defterde var, ekstrede yok (${fazla.length})</h3><p class="mut" style="margin:0 0 6px">Henüz bankaya yansımamış (örn. vadesi gelmemiş çek, bekleyen havale), yanlış tarihli ya da çift girilmiş olabilir.</p>${tblA(['Tarih','Fiş','Açıklama','Giriş','Çıkış'],fazla.slice(0,300).map(d=>[tTR(d.f.tarih),d.f.no,d.f.aciklama,d.yon==='giris'?d.tutar:'',d.yon==='cikis'?d.tutar:'']))}`:'';
   const t3=esl.length?`<details style="margin-top:14px"><summary style="cursor:pointer"><b>Eşleşenler (${esl.length})</b></summary>${tblA(['Satır','Ekstre tarihi','Açıklama','Tutar','Defter tarihi','Fiş'],esl.slice(0,300).map(x=>[String(x.i+1),tTR(x.tarih),x.ac,x.yon==='giris'?x.tutar:-x.tutar,tTR(x.esl.f.tarih),x.esl.f.no]))}</details>`:'';
   UI.cache={baslik:'Banka mutabakatı – '+k.ad+' ('+tTR(bas)+' – '+tTR(bit)+')',html:h+t1+t2,csv:csvA(['Durum','Tarih','Açıklama','Giriş','Çıkış'],[...eksik.map(x=>['Ekstrede var, defterde yok',tTR(x.tarih),x.ac,x.yon==='giris'?x.tutar:'',x.yon==='cikis'?x.tutar:'']),...fazla.map(d=>['Defterde var, ekstrede yok',tTR(d.f.tarih),d.f.aciklama,d.yon==='giris'?d.tutar:'',d.yon==='cikis'?d.tutar:''])])};
-  return{ozet,html:h+t1+t2+t3+`<div class="bar" style="margin-top:12px"><button class="btn" data-act="cacheYazdir">Yazdır</button><button class="btn" data-act="cacheCsv">Farkları CSV indir</button></div>`,eksik,esl}}
+  return{ozet,html:h+t1+t2+t3+`<div class="bar" style="margin-top:12px">${cktBtn()}</div>`,eksik,esl}}
 ACT.mutAktar=()=>{const M=IMP&&mutabakat();if(!M)return;IMP.mut=false;IMP.sec={};M.esl.forEach(x=>{IMP.sec[x.i]='skip'});render();toast('Eşleşen '+M.esl.length+' satır atlandı; kalanlar aktarma için hazır')};
 ACT.kasaMut=el=>ACT.icDosya({dataset:{t:'banka',m:'mutabakat',k:el.dataset.id}});
 
@@ -1941,7 +2130,7 @@ function xlsxYaz(sheets){const enc=new TextEncoder(),X=v=>String(v).replace(/[&<
    {n:'xl/_rels/workbook.xml.rels',x:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+`<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
    {n:'xl/styles.xml',x:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'}];
   sheets.forEach((sh,i)=>{const nc=Math.max(1,...sh.rows.map(r=>r.length)),w=Array(nc).fill(8);sh.rows.slice(0,400).forEach(r=>r.forEach((v,j)=>{w[j]=Math.max(w[j],Math.min(48,String(v??'').length+2))}));
-    const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,j)=>{if(v===''||v===null||v===undefined)return'';const ref=harf(j)+(ri+1);if(typeof v==='number'&&Number.isFinite(v))return`<c r="${ref}" s="2"><v>${v}</v></c>`;return`<c r="${ref}" t="inlineStr"${ri===0&&!sh.duz?' s="1"':''}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')+'</row>').join('');
+    const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((v,j)=>{if(v===''||v===null||v===undefined)return'';const ref=harf(j)+(ri+1);if(typeof v==='number'&&Number.isFinite(v))return`<c r="${ref}" s="2"><v>${v}</v></c>`;return`<c r="${ref}" t="inlineStr"${(ri===0&&!sh.duz)||(sh.bold&&sh.bold.has(ri))?' s="1"':''}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('')+'</row>').join('');
     F.push({n:`xl/worksheets/sheet${i+1}.xml`,x:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">${sh.duz?'':'<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>'}</sheetView></sheetViews><cols>${w.map((x,j)=>`<col min="${j+1}" max="${j+1}" width="${x}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData></worksheet>`})});
   return zipStore(F.map(f=>({n:f.n,d:enc.encode(f.x)})))}
 function musavirVeri(bas,bit){const S0=[];const hAd=k=>(hesapBul(k)||{}).ad||'';
@@ -1984,7 +2173,7 @@ function rRaporlar(){
   UI.cache={baslik:R.baslik,html:R.body,csv:R.csv};
   const tarihCtl=`<label class="chk">Başlangıç <input type="date" data-f="rapor.bas" value="${F.bas}"></label><label class="chk">Bitiş <input type="date" data-f="rapor.bit" value="${F.bit}"></label>`;
   const ctl={mizan:tarihCtl+`<select data-f="rapor.duzey"><option value="ana" ${F.duzey==='ana'?'selected':''}>Ana hesap düzeyi</option><option value="detay" ${F.duzey==='detay'?'selected':''}>Alt hesap (detay)</option></select>`,bilanco:`<label class="chk">Tarih itibarıyla <input type="date" data-f="rapor.bit" value="${F.bit}"></label>`,gelirtablosu:tarihCtl,babs:tarihCtl,aylik:`<label class="chk">Yıl <input type="number" data-f="rapor.yil" value="${F.yil}" style="width:90px"></label>`,nakit:`<label class="chk">Yıl <input type="number" data-f="rapor.yil" value="${F.yil}" style="width:90px"></label>`,kdv:`<label class="chk">Yıl <input type="number" data-f="rapor.yil" value="${F.yil}" style="width:90px"></label>`,yasland:`<select data-f="rapor.yon"><option value="satis" ${F.yon==='satis'?'selected':''}>Alacaklar (satış faturaları)</option><option value="alis" ${F.yon==='alis'?'selected':''}>Borçlar (alış faturaları)</option></select><select data-f="rapor.grup"><option value="">Tüm cari grupları</option>${S.cariGruplari.map(g=>`<option value="${g.id}" ${F.grup===g.id?'selected':''}>${esc(g.ad)}</option>`).join('')}</select>`}[F.sek]||'';
-  return muhSekme('raporlar')+`<div class="tabs">${RAPORLAR.map(([id,ad])=>`<a class="${F.sek===id?'on':''}" data-act="rapSec" data-id="${id}">${ad}</a>`).join('')}</div><div class="bar">${ctl}<span class="sp"></span><button class="btn" data-act="cacheYazdir">Yazdır / PDF</button><button class="btn" data-act="cacheCsv">Excel (CSV)</button><button class="btn pri" data-act="musavirPaket">Mali müşavir paketi (Excel)</button></div>${R.body}`;
+  return muhSekme('raporlar')+`<div class="tabs">${RAPORLAR.map(([id,ad])=>`<a class="${F.sek===id?'on':''}" data-act="rapSec" data-id="${id}">${ad}</a>`).join('')}</div><div class="bar">${ctl}<span class="sp"></span>${cktBtn()}<button class="btn pri" data-act="musavirPaket">Mali müşavir paketi (Excel)</button></div>${R.body}`;
 }
 ACT.rapSec=el=>{UI.f.rapor.sek=el.dataset.id;render()};
 function rpMizan(F){
@@ -2548,7 +2737,7 @@ function oturumUyari(){if(!girisAcik())return'';const u=kullaniciBul();if(!u)ret
   if(u.zorunlu)h+='<div class="warn">Geçici parolayla giriş yaptınız. <button class="btn sm" data-act="hesabim">Parolayı şimdi değiştir</button></div>';return h}
 
 /* --- yetki bekçisi (tıklama) --- */
-const IZLE_OK=new Set(['faturaGor','faturaYazdir','bilgi','bilgiKapat','kasaMut','nakitGec','nakitGit','musavirPaket','cariMesaj','cmKopya','cmWa','cmMail','cmMutabakat','bakimCalistir','yevTemizle','yevDaha','hkGit','defSek','kapat','menu','gorunum','gTema','gMenu','sutunSifirla','sutunMenu','sutunHepsi','ayTab','gYz','ggRapor','cacheYazdir','cacheCsv','teklifYazdir','pEkstre','pTab','pAlt','pEkstreCsv','sgkEkstre','sgkEkstreCsv','hesapCsv','rapSec','kasaSec','cikis','hesabim','bilgi','anahtarKopyala','anahtarYazdir']);
+const IZLE_OK=new Set(['cktMenu','ckt','faturaGor','faturaYazdir','bilgi','bilgiKapat','kasaMut','nakitGec','nakitGit','musavirPaket','cariMesaj','cmKopya','cmWa','cmMail','cmMutabakat','bakimCalistir','yevTemizle','yevDaha','hkGit','defSek','kapat','menu','gorunum','gTema','gMenu','sutunSifirla','sutunMenu','sutunHepsi','ayTab','gYz','ggRapor','cacheYazdir','cacheCsv','teklifYazdir','pEkstre','pTab','pAlt','pEkstreCsv','sgkEkstre','sgkEkstreCsv','hesapCsv','rapSec','kasaSec','cikis','hesabim','bilgi','anahtarKopyala','anahtarYazdir']);
 const ADMIN_ACT=new Set(['guncelle','guncelAyrinti','guncelKontrol','driveBaglan','driveSenkron','driveAl','driveKes','driveCoz','sifirla','demo','yedekYukle','kullaniciYeni','kullaniciDuzenle','kullaniciParola','kullaniciSil','girisKapat','kurtarmaYenile','oturumKaydet','logCsv','logSayfa']);
 document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-act]');if(!el||!S||!S.girisAktif)return;const a=el.dataset.act,r=rolu();
   const durdur=m=>{e.stopImmediatePropagation();e.preventDefault();if(m)toast(m,'err')};
@@ -2629,7 +2818,7 @@ ACT.logCsv=()=>{const L=logSuz(UI.f.log||{});indir('kullanici-logu-'+bugun()+'.c
 function menuAcik(){try{const v=JSON.parse(localStorage.getItem('kd_menu_acik')||'null');return new Set(Array.isArray(v)?v:[])}catch(e){return new Set()}}
 function yan(){
   const A=menuAcik();const gruplar=[...new Set(MODULES.filter(m=>modGor(m)&&!m.gizli).map(m=>m.grup))];
-  $('#side').innerHTML=`<div class="logo">Kobi Defter<small>${esc(S.firma.ad||'Ön muhasebe')}</small></div>`+gruplar.map(g=>{const ms=MODULES.filter(m=>m.grup===g&&modGor(m)&&!m.gizli);const on=ms.some(m=>m.id===UI.page||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page));return`<div class="grp ${g?'':'tek'} ${on?'has-on':''} ${!g||on||A.has(g)?'':'kapali'}">${g?`<div class="ng" data-g="${esc(g)}">${g}</div>`:''}<div class="gl">`+ms.map(m=>`<a href="#/${m.id}" class="${UI.page===m.id||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page)?'on':''}"><span class="ik">${m.ikon}</span>${m.ad}</a>`).join('')+'</div></div>'}).join('')+`<div class="sf">Veriler bu cihazda saklanır · <span id="kayitDurum"></span><br>Çevrimdışı çalışır · v${APP_VER}</div>`;
+  $('#side').innerHTML=`<div class="logo">Kobi Defter<small>${esc(S.firma.ad||'Ön muhasebe')}</small></div>`+gruplar.map(g=>{const ms=MODULES.filter(m=>m.grup===g&&modGor(m)&&!m.gizli);const on=ms.some(m=>m.id===UI.page||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page));return`<div class="grp ${g?'':'tek'} ${on?'has-on':''} ${!g||on||A.has(g)?'':'kapali'}">${g?`<div class="ng" data-g="${esc(g)}">${g}</div>`:''}<div class="gl">`+ms.map(m=>`<a href="#/${m.id}" class="${UI.page===m.id||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page)?'on':''}"><span class="ik">${IK(m.id,18)||m.ikon}</span>${m.ad}</a>`).join('')+'</div></div>'}).join('')+`<div class="sf">Veriler bu cihazda saklanır · <span id="kayitDurum"></span><br>Çevrimdışı çalışır · v${APP_VER}</div>`;
 }
 function render(){
   if(!S)return;if(S.girisAktif&&!oturumGecerli()){if($('#giris').hidden)girisGoster();return}const m=MODULES.find(x=>x.id===UI.page)||MODULES[0];const ae=document.activeElement;const fk=ae&&ae.dataset&&ae.dataset.f,pos=ae&&ae.selectionStart;
