@@ -1,9 +1,7 @@
 {
- "surum": "3.7",
- "tarih": "2026-12-06",
+ "surum": "3.8",
+ "tarih": "2026-12-07",
  "notlar": [
-  "Defterler ve raporlarda Yazdır / PDF / Word / Excel / CSV çıktı menüsü; A4'e uygun düzen, sayfa devir satırları",
-  "Yevmiye, Defter-i Kebir (aylık toplu / ayrıntılı) ve Muavin defteri muhasebe standardına uygun sütun ve düzenle yeniden yazıldı",
-  "Menü ve düğme ikonları yenilendi"
+  "Yeni program simgesi: uygulama ikonu, sekme simgesi, kenar çubuğu ve giriş ekranı"
  ]
 }
