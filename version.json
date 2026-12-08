@@ -1,8 +1,7 @@
 {
- "surum": "3.9",
+ "surum": "4.1",
  "tarih": "2026-12-08",
  "notlar": [
-  "Program adı Poise oldu",
-  "İngilizce arayüz: sağ üstteki dil seçiciden Türkçe / English; raporlar, PDF, Word ve Excel çıktıları da seçilen dilde"
+  "Gelir / Gider artık Faturalar gibi sekmeli: Gelirler, Giderler, Gelir ve Giderler; Gider sekmesi doğrudan pencere açmaz, kendi sayfasını gösterir"
  ]
 }
