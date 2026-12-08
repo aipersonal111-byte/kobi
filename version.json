@@ -1,7 +1,8 @@
 {
- "surum": "3.8",
- "tarih": "2026-12-07",
+ "surum": "3.9",
+ "tarih": "2026-12-08",
  "notlar": [
-  "Yeni program simgesi: uygulama ikonu, sekme simgesi, kenar çubuğu ve giriş ekranı"
+  "Program adı Poise oldu",
+  "İngilizce arayüz: sağ üstteki dil seçiciden Türkçe / English; raporlar, PDF, Word ve Excel çıktıları da seçilen dilde"
  ]
 }
