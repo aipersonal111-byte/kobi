@@ -1,7 +1,9 @@
 {
- "surum": "4.1",
- "tarih": "2026-12-08",
+ "surum": "4.2",
+ "tarih": "2026-12-09",
  "notlar": [
-  "Gelir / Gider artık Faturalar gibi sekmeli: Gelirler, Giderler, Gelir ve Giderler; Gider sekmesi doğrudan pencere açmaz, kendi sayfasını gösterir"
+  "Bulut sürümü: veriler Google E-Tablolarda saklanır, iki kullanıcı farklı bilgisayarlardan ortak çalışır",
+  "Durum göstergesi (Veriler yükleniyor... / Kaydediliyor... / Güncel ✓ / Bağlantı Hatası!) ve Listeyi Yenile düğmesi",
+  "Yerel depolama ve manuel yedekleme kaldırıldı"
  ]
 }
