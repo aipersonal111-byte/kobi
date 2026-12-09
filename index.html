@@ -356,7 +356,7 @@ gorunumUygula();
  fonksiyon ekleyin (data-act="eylemAdı"). Kayıtlar mutlaka fisYaz() ile
  yevmiye fişi üretir; böylece mizan/bilanço/gelir tablosu otomatik güncellenir.
  ===================================================================== */
-const APP_VER='4.2';
+const APP_VER='4.3';
 const DB_SEMA=6; /* veri şeması: yeni alan/yapı eklenince artırın; uyumla() eski veriyi yükseltir */
 let SALT=false;
 let S=null;
@@ -2601,7 +2601,7 @@ function rAyarlar(){
   kalem:`<div class="grid g2"><div class="card"><div class="bar"><h3 style="margin:0">Gelir kalemleri</h3><span class="sp"></span><button class="btn sm pri" data-act="kalemYeni" data-t="gelir">+ Ekle</button></div>${kt('gelir')}</div><div class="card"><div class="bar"><h3 style="margin:0">Gider kalemleri</h3><span class="sp"></span><button class="btn sm pri" data-act="kalemYeni" data-t="gider">+ Ekle</button></div>${kt('gider')}</div></div>`,
   grup:`${grupTablo()}`,
   bakim:bakimHTML(),
-  bulut:`<div class="grid g2" style="align-items:start">${bulutKart()}<div class="card"><h3>Veri</h3><div class="bar"><button class="btn" data-act="demo">Örnek veri yükle</button><button class="btn red" data-act="sifirla">Tüm verileri sil / sıfırla</button></div><div class="bar"><button class="btn" data-act="yedekYukle">⬆ Eski yedek dosyasından yükle</button></div><p class="mut" style="margin-bottom:0">Poise v${APP_VER} ${bilgi(`Poise v${APP_VER} · Kayıtlar çift taraflı muhasebe (yevmiye) mantığıyla tutulur; resmi defter ve beyanname yerine geçmez, mali müşavirinize aktarmak için raporları kullanın.`)}</p></div>${onlineKartlar()}</div>`};
+  bulut:`<div class="grid g2" style="align-items:start">${bulutKart()}<div class="card"><h3>Veri</h3><div class="bar"><button class="btn" data-act="demo">Örnek veri yükle</button><button class="btn red" data-act="sifirla">Tüm verileri sil / sıfırla</button></div><div class="bar"><button class="btn pri" data-act="yedekAl">⬇ Yedek indir (.json)</button><button class="btn" data-act="yedekYukle">⬆ Yedek dosyasından yükle</button></div><p class="mut" style="margin:4px 0 0">Yükleme, buluttaki tüm veriyi dosyadaki veriyle değiştirir. Code.gs'teki gece yedeği de aynı biçimde .json üretir (Drive › Poise Yedekleri).</p><p class="mut" style="margin-bottom:0">Poise v${APP_VER} ${bilgi(`Poise v${APP_VER} · Kayıtlar çift taraflı muhasebe (yevmiye) mantığıyla tutulur; resmi defter ve beyanname yerine geçmez, mali müşavirinize aktarmak için raporları kullanın.`)}</p></div>${onlineKartlar()}</div>`};
   return nav+(ic[T]||ic.firma);
 }
 ACT.ayTab=el=>{(UI.f.ayar||(UI.f.ayar={})).tab=el.dataset.t;render();window.scrollTo(0,0)};

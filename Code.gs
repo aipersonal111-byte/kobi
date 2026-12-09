@@ -259,3 +259,43 @@ function iceAktar_(b) {
   revYaz_(yeni);
   return { ok: true, prev: onceki, rev: yeni };
 }
+
+/* ------------------------------------------------------------------ otomatik yedek (JSON) */
+/**
+ * Her gece tüm veriyi Poise'ın "yedek dosyasından yükle" ile açabildiği bir .json dosyası olarak
+ * Drive'da "Poise Yedekleri" klasörüne yazar; son 30 dosyayı tutar.
+ * KURULUM: bir kez  yedekKur  fonksiyonunu ▶ Çalıştırın (Drive izni isteyecek, onaylayın).
+ * Hemen denemek için  yedekAl  fonksiyonunu çalıştırın.
+ */
+var YEDEK_KLASOR = 'Poise Yedekleri';
+var YEDEK_SAKLA = 30;
+
+function durumJson_() {
+  var d = {};
+  Object.keys(SEMA).forEach(function (ad) {
+    var l = okuSekme_(ad).map(function (x) { return x.v; });
+    if (ad === '_ayar') l.forEach(function (x) { d[x.anahtar] = x.deger; });
+    else d[ad] = l;
+  });
+  return JSON.stringify({ app: 'kobi-defter', ver: 'bulut', tarih: new Date().toISOString(), veri: d });
+}
+
+function yedekAl() {
+  var it = DriveApp.getFoldersByName(YEDEK_KLASOR);
+  var kl = it.hasNext() ? it.next() : DriveApp.createFolder(YEDEK_KLASOR);
+  var ad = 'poise-yedek-' + Utilities.formatDate(new Date(), 'Europe/Istanbul', 'yyyy-MM-dd') + '.json';
+  var eski = kl.getFilesByName(ad);
+  while (eski.hasNext()) eski.next().setTrashed(true);
+  kl.createFile(ad, durumJson_(), 'application/json');
+  var tum = [], f = kl.getFiles();
+  while (f.hasNext()) { var x = f.next(); if (/^poise-yedek-.*\.json$/.test(x.getName())) tum.push(x); }
+  tum.sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
+  for (var i = YEDEK_SAKLA; i < tum.length; i++) tum[i].setTrashed(true);
+  return ad;
+}
+
+function yedekKur() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'yedekAl') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('yedekAl').timeBased().everyDays(1).atHour(3).create();
+  return yedekAl();
+}

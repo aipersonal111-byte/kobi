@@ -21,3 +21,9 @@
 Sağ üstte durum: *Veriler yükleniyor... → Kaydediliyor... → Güncel ✓ / Bağlantı Hatası!*  
 Diğer kullanıcının kayıtları 30 sn'de bir otomatik gelir; hemen görmek için **↻ Listeyi Yenile**.
 Bağlantı koparsa değişiklikler bekletilir ve otomatik yeniden denenir; sekmeyi kapatmaya çalışırsanız uyarır.
+
+## 4) Otomatik gece yedeği (önerilir)
+Apps Script'te fonksiyon listesinden **yedekKur**'u seçip ▶ Çalıştırın (Drive izni isteyecek, onaylayın).
+Her gece 03:00'te Drive › **Poise Yedekleri** klasörüne `poise-yedek-TARİH.json` yazılır (son 30 tutulur).
+Geri dönmek için: Poise → Ayarlar → Bulut & Veri → **Yedek dosyasından yükle** (dosyayı Drive'dan indirip seçin).
+Code.gs'i güncellediyseniz: Dağıt → Dağıtımları yönet → kalem → Yeni sürüm.

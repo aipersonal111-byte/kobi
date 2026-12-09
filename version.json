@@ -1,9 +1,7 @@
 {
- "surum": "4.2",
+ "surum": "4.3",
  "tarih": "2026-12-09",
  "notlar": [
-  "Bulut sürümü: veriler Google E-Tablolarda saklanır, iki kullanıcı farklı bilgisayarlardan ortak çalışır",
-  "Durum göstergesi (Veriler yükleniyor... / Kaydediliyor... / Güncel ✓ / Bağlantı Hatası!) ve Listeyi Yenile düğmesi",
-  "Yerel depolama ve manuel yedekleme kaldırıldı"
+  "Gece otomatik JSON yedeği (Code.gs → Drive) ve Poise'da Yedek indir / Yedek dosyasından yükle"
  ]
 }
