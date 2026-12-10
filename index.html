@@ -340,10 +340,11 @@ td.r,.r{font-variant-numeric:tabular-nums}
 .hero-chips{margin-top:0;gap:6px;position:relative;z-index:1}
 .hero-chips span{padding:5px 11px;gap:6px;align-items:center;cursor:default}
 .hero-chips .ikn{opacity:.85}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;max-width:880px;align-items:start}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;max-width:900px;align-items:stretch}
 .bgrid .card{margin:0}
 .kpi{padding:11px 14px}.kpi .v{font-size:calc(20px*var(--z))}.kpi .l{font-size:calc(11.5px*var(--z))}.kpi .s{font-size:calc(11px*var(--z))}
 #view .card h3{font-size:calc(15px*var(--z))}
+.hero-chips span{font-size:calc(12.5px*var(--z));white-space:nowrap}
 </style>
 </head>
 <body>
@@ -373,7 +374,7 @@ gorunumUygula();
  fonksiyon ekleyin (data-act="eylemAdı"). Kayıtlar mutlaka fisYaz() ile
  yevmiye fişi üretir; böylece mizan/bilanço/gelir tablosu otomatik güncellenir.
  ===================================================================== */
-const APP_VER='4.4';
+const APP_VER='4.6';
 const DB_SEMA=6; /* veri şeması: yeni alan/yapı eklenince artırın; uyumla() eski veriyi yükseltir */
 let SALT=false;
 let S=null;
@@ -1242,7 +1243,7 @@ function rPanel(){
   const yedekUyari='';
   const kp=(l,v,s='',c='')=>`<div class="card kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`;
   const _h=new Date().getHours(),selam=_h<11?'Günaydın':_h<18?'İyi günler':'İyi akşamlar',Nh=nakitTahmin(false),gecA=r2(S.faturalar.filter(f=>f.tur==='satis'&&(f.vade||f.tarih)<d).reduce((t,f)=>t+Math.max(0,faturaKalan(f)),0));
-  const hero=`<section class="hero"><div class="hero-l"><div class="hero-hi">${selam}${S.firma.ad?' · '+esc(S.firma.ad):''}</div><div class="hero-big">${money(kasa+banka)}</div><div class="hero-cap">Kasa + banka</div></div><div class="hero-chips"><span title="Bu ay net (gelir − gider)">${IK('trend',16)}<b class="${ay.net>=0?'gr':'rd'}">${money(ay.net)}</b></span><span title="Vadesi geçen alacak">${IK('clock',16)}<b class="${gecA>0?'rd':''}">${money(gecA)}</b></span><span title="7 günde beklenen çıkış">${IK('arrout',16)}<b>${money(Nh.cik7)}</b></span></div></section>`;
+  const hero=`<section class="hero"><div class="hero-l"><div class="hero-hi">${selam}${S.firma.ad?' · '+esc(S.firma.ad):''}</div><div class="hero-big">${money(kasa+banka)}</div><div class="hero-cap">Kasa ve bankadaki toplam para</div></div><div class="hero-chips"><span title="Bu ay net (gelir − gider)">${IK('trend',16)}Bu ay net <b class="${ay.net>=0?'gr':'rd'}">${money(ay.net)}</b></span><span title="Vadesi geçen alacak">${IK('clock',16)}Vadesi geçen alacak <b class="${gecA>0?'rd':''}">${money(gecA)}</b></span><span title="7 günde beklenen çıkış">${IK('arrout',16)}7 günde beklenen çıkış <b>${money(Nh.cik7)}</b></span></div></section>`;
   return`${kilitUyari}${yedekUyari}${hero}
   <div class="bar"><button class="btn pri" data-act="faturaYeni" data-t="satis">+ Satış Faturası</button><button class="btn" data-act="faturaYeni" data-t="alis">+ Alış Faturası</button><button class="btn" data-act="tahsilatYeni" data-t="tahsilat">+ Tahsilat</button><button class="btn" data-act="tahsilatYeni" data-t="odeme">+ Ödeme</button><button class="btn" data-act="ggYeni" data-t="gelir">+ Gelir</button><button class="btn" data-act="ggYeni" data-t="gider">+ Gider</button></div>
   <div class="grid g4">${kp('Kasa',money(kasa))}${kp('Banka',money(banka),pos?'POS bekleyen: '+money(pos):'')}${kp('Alacaklarımız (müşteri)',money(alacak),'Portföydeki çek/senet: '+money(cekP),'pos')}${kp('Borçlarımız (tedarikçi)',money(borc),'Verilen çek/senet: '+money(cekV),'neg')}</div>
@@ -3154,7 +3155,7 @@ function guncelSeritCiz(){
 async function surumBilgi(){try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)throw 0;return await r.json()}catch(e){return null}}
 ACT.guncelErtele=()=>{_gErtele=true;guncelSeritCiz()};
 ACT.guncelAyrinti=async()=>{if(!SWBEKLEYEN)return;const v=await surumBilgi();
-  modal({title:'Yeni sürüm hazır'+(v&&v.surum?' · v'+esc(v.surum):''),html:`<p style="margin-top:0">Yüklü sürüm: <b>v${APP_VER}</b>${v&&v.tarih?' · yeni sürüm tarihi: '+esc(v.tarih):''}</p>${v&&Array.isArray(v.notlar)&&v.notlar.length?'<h4 style="margin:10px 0 4px">Yenilikler</h4><ul style="margin:0 0 10px 18px;padding:0">'+v.notlar.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''}<p class="mut">Güncelle'ye basınca önce verilerinizin yedeği alınır (bağlı klasör / Drive; yoksa dosya olarak indirilir), ardından sayfa yeni sürümle yenilenir. Verileriniz korunur.</p><div class="bar"><button type="button" class="btn pri" data-act="guncelle">Yedek al ve güncelle</button></div>`})};
+  modal({title:'Yeni sürüm hazır'+(v&&v.surum?' · v'+esc(v.surum):''),html:`<p style="margin-top:0">Yüklü sürüm: <b>v${APP_VER}</b>${v&&v.tarih?' · yeni sürüm tarihi: '+esc(v.tarih):''}</p>${v&&Array.isArray(v.notlar)&&v.notlar.length?'<h4 style="margin:10px 0 4px">Yenilikler</h4><ul style="margin:0 0 10px 18px;padding:0">'+v.notlar.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''}<p class="mut">Güncelle'ye basınca bekleyen kayıtlar buluta gönderilir, sonra uygulama yeni sürümle yeniden başlar.</p><div class="bar"><button type="button" class="btn pri" data-act="guncelle">Yedek al ve güncelle</button></div>`})};
 async function guncelYedek(){clearTimeout(CLD.t);await bulutGonder();return bekleyen()?[]:['bulut']}
 ACT.guncelle=async()=>{if(!SWBEKLEYEN)return;ACT.kapat();toast('Veriler buluta gönderiliyor…');
   try{await guncelYedek()}catch(e){if(!confirm('Yedek alınamadı ('+e.message+'). Yine de güncellensin mi?'))return}
@@ -3229,7 +3230,7 @@ ACT.driveSenkron=async()=>{if(!DRV.meta.aktif)return;try{await driveSenkron({ell
 ACT.driveAl=async()=>{if(!DRV.meta.aktif)return;try{const fl=await driveBul(true);if(!fl[0])return toast('Drive\'da veri dosyası yok.','err');DRV.cakisma={id:fl[0].id,rev:+(fl[0].appProperties||{}).rev||0,zaman:fl[0].modifiedTime};driveCakismaGoster()}catch(e){toast(e.message,'err')}};
 ACT.driveKes=async()=>{if(!confirm('Drive bağlantısı kapatılsın mı? Drive\'daki dosya silinmez, bu cihazdaki veri de durur.'))return;DRV.meta={clientId:DRV.meta.clientId};DRV.tok=null;await driveMetaYaz();try{if(window.google&&google.accounts&&DRV.tok)google.accounts.oauth2.revoke(DRV.tok)}catch(e){}driveDurum('');toast('Drive bağlantısı kapatıldı');render()};
 function onlineKartlar(){const m=DRV.meta||{},bagli=!!m.aktif;
-  const sur=`<div class="card" style="grid-column:1/-1"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Sürüm ve güncelleme</h3><span class="sp"></span>${bilgi('Çevrimiçi sürüm: uygulama kabuğu önbelleğe alınır, yeni sürümü kendisi indirir ve yöneticiye "Güncelle" diye sorar. Verilere erişmek için internet gerekir.')}</div>${ONLINE?`<p style="margin:0 0 8px">Yüklü sürüm: <b>v${APP_VER}</b>${GUNC_BILGI?' · '+esc(GUNC_BILGI):''}</p><div class="bar"><button class="btn" data-act="guncelKontrol">Güncellemeyi denetle</button>${YUKLE_OLAY?'<button class="btn pri" data-act="uygulamaYukle">Uygulama olarak yükle</button>':''}</div>`:`<p style="margin-top:0">Şu an <b>dosya olarak</b> açıldı: otomatik güncelleme çalışmaz; bulut bağlantısı yine çalışır.</p>`}</div>`;
+  const sur=`<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Sürüm ve güncelleme</h3><span class="sp"></span>${bilgi('Çevrimiçi sürüm: uygulama kabuğu önbelleğe alınır, yeni sürümü kendisi indirir ve yöneticiye "Güncelle" diye sorar. Verilere erişmek için internet gerekir.')}</div>${ONLINE?`<p style="margin:0 0 8px">Yüklü sürüm: <b>v${APP_VER}</b>${GUNC_BILGI?' · '+esc(GUNC_BILGI):''}</p><div class="bar"><button class="btn" data-act="guncelKontrol">Güncellemeyi denetle</button>${YUKLE_OLAY?'<button class="btn pri" data-act="uygulamaYukle">Uygulama olarak yükle</button>':''}</div>`:`<p style="margin-top:0">Şu an <b>dosya olarak</b> açıldı: otomatik güncelleme çalışmaz; bulut bağlantısı yine çalışır.</p>`}</div>`;
   return sur}
 
 async function baslat(){
