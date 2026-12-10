@@ -1,7 +1,7 @@
 {
- "surum": "4.3",
- "tarih": "2026-12-09",
+ "surum": "4.4",
+ "tarih": "2026-12-10",
  "notlar": [
-  "Gece otomatik JSON yedeği (Code.gs → Drive) ve Poise'da Yedek indir / Yedek dosyasından yükle"
+  "Şimdi Drive'a yedekle düğmesi; daha derli toplu üst çubuk (simgeler), sade panel başlığı ve ayarlar"
  ]
 }
