@@ -132,6 +132,10 @@ body.rzing,body.rzing *{cursor:col-resize!important;user-select:none!important}
 .btn.ic:not(.red):hover{background:var(--pri2);color:var(--pri)}
 .btn.ic.red{border-color:transparent;background:transparent}
 .btn.ic.red:hover{background:#fbe3e0}
+.btn.ic{color:var(--pri);min-width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,currentColor 26%,transparent)!important;background:color-mix(in srgb,currentColor 7%,transparent)!important}
+.btn.ic:not(.red){color:var(--pri)}.btn.ic.red{color:var(--red)}.btn.ic.ipt:not(.red){color:#b45309}
+.btn.ic:hover{background:color-mix(in srgb,currentColor 18%,transparent)!important}
+.act{display:inline-flex;gap:5px;align-items:center;flex-wrap:nowrap}
 .ozet{color:var(--mut);font-size:calc(13px*var(--z));white-space:nowrap}
 @media(max-width:860px){.ozet{white-space:normal;flex-basis:100%}}.ozet b{color:var(--ink)}.ozet b.neg{color:var(--red)}
 .hkm{position:fixed;z-index:9999;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.22);padding:4px;min-width:220px}.hkm .hkh{padding:6px 10px;font-weight:700;font-size:calc(12px*var(--z));color:var(--mut);border-bottom:1px solid var(--line);margin-bottom:2px}.hkm button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:6px;cursor:pointer;color:var(--ink);font:inherit}.hkm button:hover,.hkm button:focus{background:var(--pri2);outline:0}tr[data-hk]{cursor:pointer}tr[data-hk]:hover td{background:var(--pri2)}@media print{.hkip{display:none}}
@@ -341,7 +345,14 @@ td.r,.r{font-variant-numeric:tabular-nums}
 .hero-chips span{padding:5px 11px;gap:6px;align-items:center;cursor:default}
 .hero-chips .ikn{opacity:.85}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;max-width:900px;align-items:stretch}
-.bgrid .card{margin:0}
+.bgrid{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1100px}
+.bgrid .card{margin:0;display:flex;flex-direction:column;gap:14px;padding:22px}
+.bgrid .card>.bar:first-child{margin:0}
+.bgrid .card p{margin:0}
+.bgrid .bsp{flex:1}
+.bbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.bbtn .btn{justify-content:center;width:100%;white-space:nowrap}
+.bbtn .wide{grid-column:1/-1}
 .kpi{padding:11px 14px}.kpi .v{font-size:calc(20px*var(--z))}.kpi .l{font-size:calc(11.5px*var(--z))}.kpi .s{font-size:calc(11px*var(--z))}
 #view .card h3{font-size:calc(15px*var(--z))}
 .hero-chips span{font-size:calc(12.5px*var(--z));white-space:nowrap}
@@ -374,7 +385,7 @@ gorunumUygula();
  fonksiyon ekleyin (data-act="eylemAdı"). Kayıtlar mutlaka fisYaz() ile
  yevmiye fişi üretir; böylece mizan/bilanço/gelir tablosu otomatik güncellenir.
  ===================================================================== */
-const APP_VER='4.8';
+const APP_VER='4.10';
 const DB_SEMA=6; /* veri şeması: yeni alan/yapı eklenince artırın; uyumla() eski veriyi yükseltir */
 let SALT=false;
 let S=null;
@@ -417,7 +428,7 @@ function otomatikYedek(){}function klasorKirli(){}function driveKirli(){}
 /* Çevrimiçi sürümde bu iki satırı doldurursanız her bilgisayar otomatik bağlanır; boş bırakırsanız ilk açılışta sorulur. */
 const BULUT_URL='';      // Apps Script "Web uygulaması URL'si" (…/exec)
 const BULUT_ANAHTAR='';  // Code.gs içindeki ANAHTAR ile aynı metin
-const KOL=['hesaplar','cariGruplari','tekrarlar','cariler','kasalar','kalemler','fisler','faturalar','hareketler','cekler','teklifler','personel','bordrolar','netTahakkuklar','kullanicilar','demirbaslar','iptaller','log'];
+const KOL=['hesaplar','cariGruplari','tekrarlar','cariler','kasalar','kalemler','fisler','faturalar','hareketler','cekler','teklifler','personel','bordrolar','netTahakkuklar','kullanicilar','demirbaslar','iptaller','cop','log'];
 const kimlik=c=>c==='hesaplar'?'kod':'id';
 const BMET={yukleniyor:'Veriler yükleniyor...',kaydediliyor:'Kaydediliyor...',guncel:'Güncel ✓',hata:'Bağlantı Hatası!'};
 const CLD={url:'',key:'',base:{},rev:0,durum:'yukleniyor',hazir:false,bekle:false,busy:false,hatali:false,tekrar:false,zorla:false,t:null,rt:null,son:null,sonHata:'',cek:false,yerelSil:false};
@@ -539,10 +550,10 @@ async function bulutIlkYukle(){
   bulutCfgOku();
   for(;;){
     if(!CLD.url||!CLD.key){await bulutEkran('ayar');continue}
-    try{bulutDurum('yukleniyor');const j=await bulutGet('get');if((j.surum||1)<2)throw new Error('Google E-Tablodaki Code.gs eski sürüm. Apps Script\'te Code.gs içeriğini yeni dosyayla değiştirip Dağıt › Dağıtımları yönet › Yeni sürüm ile yayınlayın (KURULUM.md › Güncelleme). Parolayı (ANAHTAR) yeniden yazmayı unutmayın.');const r=bulutCoz(j);CLD.base=r.base;CLD.rev=j.rev;return r.bos?null:r.d}
+    try{bulutDurum('yukleniyor');const j=await bulutGet('get');if((j.surum||1)<3)throw new Error('Google E-Tablodaki Code.gs eski sürüm. Apps Script\'te Code.gs içeriğini yeni dosyayla değiştirip Dağıt › Dağıtımları yönet › Yeni sürüm ile yayınlayın (KURULUM.md › Güncelleme). Parolayı (ANAHTAR) yeniden yazmayı unutmayın.');const r=bulutCoz(j);CLD.base=r.base;CLD.rev=j.rev;return r.bos?null:r.d}
     catch(e){const s=await bulutEkran('hata',e.message);if(s==='ayar'){try{localStorage.removeItem('poise.bulut')}catch(x){}if(!BULUT_URL){CLD.url='';CLD.key=''}await bulutEkran('ayar')}}}}
 function bulutKart(){const u=CLD.url||'',kisa=u.length>40?u.slice(0,26)+'…'+u.slice(-10):u;
-  return`<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Bulut bağlantısı</h3><span class="sp"></span>${bilgi('Veriler Google E-Tablonuzda saklanır; bu bilgisayarda yerel kopya tutulmaz. İki kullanıcı da aynı adres ve anahtarla bağlanır. Değişiklikler birkaç saniyede E-Tabloya yazılır; diğer kullanıcının kayıtları 30 saniyede bir ya da "Listeyi Yenile" ile gelir. Eski hallere dönmek için E-Tabloda Dosya → Sürüm geçmişi kullanılır.')}</div><p style="margin:0 0 6px"><span class="bd ${CLD.durum}" data-bd data-act="bulutDurumTikla">${bulutMetin()}</span>${CLD.son?' <span class="mut">'+new Date(CLD.son).toLocaleTimeString('tr-TR')+'</span>':''}</p><p class="mut" style="margin:0 0 10px;word-break:break-all;font-size:12px">${esc(kisa)}</p><div class="bar"><button class="btn pri" data-act="bulutYenile">${IK('refresh',16)} Yenile</button><button class="btn" data-act="bulutTest">Test</button><button class="btn sm red" data-act="bulutAyril">Bağlantıyı kaldır</button></div></div>`}
+  return`<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Bulut bağlantısı</h3><span class="sp"></span>${bilgi('Veriler Google E-Tablonuzda saklanır; bu bilgisayarda yerel kopya tutulmaz. İki kullanıcı da aynı adres ve anahtarla bağlanır. Değişiklikler birkaç saniyede E-Tabloya yazılır; diğer kullanıcının kayıtları 30 saniyede bir ya da "Listeyi Yenile" ile gelir. Eski hallere dönmek için E-Tabloda Dosya → Sürüm geçmişi kullanılır.')}</div><p style="margin:0 0 6px"><span class="bd ${CLD.durum}" data-bd data-act="bulutDurumTikla">${bulutMetin()}</span>${CLD.son?' <span class="mut">'+new Date(CLD.son).toLocaleTimeString('tr-TR')+'</span>':''}</p><p class="mut" style="margin:0 0 10px;word-break:break-all;font-size:12px">${esc(kisa)}</p><div class="bsp"></div><div class="bbtn"><button class="btn pri" data-act="bulutYenile">${IK('refresh',16)} Yenile</button><button class="btn" data-act="bulutTest">Test</button></div><div class="bbtn"><button class="btn sm red wide" data-act="bulutAyril">Bağlantıyı kaldır</button></div></div>`}
 /* ---------------- Varsayılan veri ---------------- */
 const PLAN=[
 ['100','Kasa','aktif'],['101','Alınan Çekler','aktif'],['102','Bankalar','aktif'],['103','Verilen Çekler ve Ödeme Emirleri (-)','aktif'],['108','Diğer Hazır Değerler (POS)','aktif'],
@@ -578,7 +589,7 @@ const grupKisa=g=>g.ad.split(' (')[0];
 function baslikTamamla(arr){SINIFLAR.concat(GRUPLAR).forEach(([kod,ad,grup])=>{if(!arr.some(h=>h.kod===kod))arr.push({kod,ad,grup})})}
 function yeniDurum(){return{v:1,sema:DB_SEMA,appVer:APP_VER,firma:{ad:'',vkn:'',vd:'',adres:'',tel:'',email:'',iban:'',logo:''},
  ayar:{yil:new Date().getFullYear(),kdv:[0,1,10,20],sgkIsci:14,issizIsci:1,sgkIsveren:21.75,issizIsveren:2,damga:0.759,gv:15,sgkTavan:330300,asgariBrut:33030,asgariIstisna:true,sayac:{},cariSayac:0,sonYedek:'',yedekHatirlat:7,otoYedek:false,kilit:'',basEsik:5000,oturumDk:30,amGider:'',amBirikmis:'',amKist:true,kuruldu:false},
- hesaplar:[],cariGruplari:[],tekrarlar:[],cariler:[],kasalar:[],kalemler:[],fisler:[],faturalar:[],hareketler:[],cekler:[],teklifler:[],personel:[],bordrolar:[],netTahakkuklar:[],girisAktif:false,kullanicilar:[],kurtarma:null,log:[],demirbaslar:[],iptaller:[]}}
+ hesaplar:[],cariGruplari:[],tekrarlar:[],cariler:[],kasalar:[],kalemler:[],fisler:[],faturalar:[],hareketler:[],cekler:[],teklifler:[],personel:[],bordrolar:[],netTahakkuklar:[],girisAktif:false,kullanicilar:[],kurtarma:null,log:[],demirbaslar:[],iptaller:[],cop:[]}}
 function ilkKurulum(){
   S.hesaplar=PLAN.map(([kod,ad,grup])=>({kod,ad,grup}));baslikTamamla(S.hesaplar);S.cariGruplari=varsayilanGruplar();
   KALEM_SEED.forEach(([tur,ad,kod,kdv])=>{hesapEkle(kod,ad,grupTahmin(kod));S.kalemler.push({id:uid(),tur,ad,hesapKod:kod,kdv})});
@@ -800,7 +811,7 @@ ACT.bulutAyril=()=>{if(bekleyen()&&!confirm('Gönderilmemiş kayıtlar var, kayb
 }
 bulutActKur();
 function toast(m,t=''){const d=document.createElement('div');d.textContent=trStr(m);if(t)d.className=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),t?6000:2800)}
-function tx(fn,quiet){if(SALT){toast('Bu dosya eski sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Güncel dosyayı kullanın (veri değiştirilemez).','err');return false}if(S.girisAktif&&!yazabilir()){toast(OT?'Salt okunur hesap veri değiştiremez':'Önce giriş yapın','err');return false}const snap=JSON.stringify(S),dAtla=_dAtla;_dAtla=false;try{fn();demirbasSenk();if(S.girisAktif&&!dAtla){try{const pre=JSON.parse(snap);denetimFark(pre).forEach(a=>logYaz('veri',a))}catch(e){console.error(e)}}kaydet();if(!quiet)render();return true}catch(e){S=JSON.parse(snap);_bm=null;console.error(e);toast(e.message||String(e),'err');return false}}
+function tx(fn,quiet){if(SALT){toast('Bu dosya eski sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Güncel dosyayı kullanın (veri değiştirilemez).','err');return false}if(S.girisAktif&&!yazabilir()){toast(OT?'Salt okunur hesap veri değiştiremez':'Önce giriş yapın','err');return false}const snap=JSON.stringify(S),dAtla=_dAtla,cAtla=_copAtla;_dAtla=false;_copAtla=false;const n0=COP_KOL.map(c=>S[c]?S[c].length:0);try{fn();demirbasSenk();if(!cAtla)copYakala(snap,n0);if(S.girisAktif&&!dAtla){try{const pre=JSON.parse(snap);denetimFark(pre).forEach(a=>logYaz('veri',a))}catch(e){console.error(e)}}kaydet();if(!quiet)render();return true}catch(e){S=JSON.parse(snap);_bm=null;console.error(e);toast(e.message||String(e),'err');return false}}
 let MODAL=null;
 function modal({title,html,ok,okLabel='Kaydet',wide=false,calc='',yeni=null}){
   MODAL={ok,yeni};const m=$('#modal');m.hidden=false;
@@ -1227,7 +1238,7 @@ const MODULES=[
  {id:'demirbas',ad:'Demirbaşlar',ikon:'▣',grup:'Muhasebe',render:rDemirbas},
  {id:'icaktar',ad:'Excel\'den İçe Aktar',ikon:'⇪',grup:'Muhasebe',render:rIcAktar,rol:['admin','muhasebe']},
  {id:'ayarlar',ad:'Ayarlar & Bulut',ikon:'⚙',grup:'Sistem',render:rAyarlar,rol:['admin','muhasebe']},
- {id:'iptaller',ad:'İptal & Onaylar',ikon:'⊘',grup:'Sistem',render:rIptal,rol:['admin','muhasebe']},
+ {id:'iptaller',ad:'Çöp Kutusu & İptaller',ikon:'⊘',grup:'Sistem',render:rIptal,rol:['admin','muhasebe']},
  {id:'kullanicilar',ad:'Kullanıcılar',ikon:'☺',grup:'Sistem',render:rKullanicilar,rol:['admin']},
  {id:'log',ad:'Kullanıcı Logu',ikon:'≣',grup:'Sistem',render:rLog,rol:['admin'],gizli:true}
 ];
@@ -2001,6 +2012,52 @@ function yevKaynakBtn(f){const k=f.kaynak,id=k.id;
 const IPTAL_TIP={fatura:'Fatura',hareket:'Kasa/banka hareketi',cek:'Çek / Senet',fis:'Muhasebe fişi'};
 const HAR_AD={tahsilat:'Tahsilat',odeme:'Ödeme (Tediye)',gelir:'Gelir',gider:'Gider',maas:'Maaş ödemesi',hesap:'Hesap hareketi',askida:'Askıda hareket'};
 const fisKilitli=f=>!!(f.iptalli||(f.kaynak&&(f.kaynak.tip==='iptal'||f.kaynak.tip==='iptalli')));
+/* ---------- ÇÖP KUTUSU — v4.9 ---------- */
+const COP_KOL=['hesaplar','cariGruplari','tekrarlar','cariler','kasalar','kalemler','fisler','faturalar','hareketler','cekler','teklifler','personel','bordrolar','netTahakkuklar'];
+const COP_AD={faturalar:'Fatura',hareketler:'Hareket',cekler:'Çek/Senet',cariler:'Cari',kasalar:'Kasa/Banka',kalemler:'Gelir/Gider kalemi',fisler:'Muhasebe fişi',teklifler:'Teklif',personel:'Personel',bordrolar:'Bordro',netTahakkuklar:'Net tahakkuk',tekrarlar:'Tekrarlı fatura',cariGruplari:'Cari grubu',hesaplar:'Hesap'};
+const copKimlik=c=>c==='hesaplar'?'kod':'id';
+function copEtiket(c,r){
+  const cari=()=>(cariBul(r.cariId)||{}).ad||'';
+  if(c==='faturalar')return(r.no||'')+' · '+cari()+' · '+fmt(r.toplam)+' ₺';
+  if(c==='hareketler')return(r.no||'')+' · '+(HAR_AD[r.tur]||r.tur||'')+' · '+fmt(r.tutar)+' ₺';
+  if(c==='cekler')return(r.no||'Çek/Senet')+' · '+cari()+' · '+fmt(r.tutar)+' ₺';
+  if(c==='teklifler')return(r.no||'')+' · '+(r.cariAd||cari());
+  if(c==='fisler')return(r.no||'')+' · '+(r.aciklama||'');
+  if(c==='bordrolar')return'Bordro '+(r.donem||'');
+  if(c==='hesaplar')return(r.kod||'')+' '+(r.ad||'');
+  return r.ad||r.no||r.id||''}
+let _copAtla=false;
+function copYakala(snap,n0){
+  try{
+    if(!COP_KOL.some((c,i)=>(S[c]?S[c].length:0)<n0[i]))return;
+    const pre=JSON.parse(snap),liste=[];
+    for(const c of COP_KOL){const k=copKimlik(c),yeni=new Set((S[c]||[]).map(x=>x[k])),onc=pre[c]||[],eski=new Set(onc.map(x=>x[k]));
+      if((S[c]||[]).some(x=>!eski.has(x[k])))continue; /* aynı koleksiyona ekleme = düzenleme/yeniden üretim */
+      onc.filter(x=>!yeni.has(x[k])).forEach(x=>liste.push([c,x]))}
+    if(!liste.length)return;
+    liste.sort((a,b)=>(a[0]==='fisler')-(b[0]==='fisler'));
+    const ana=liste[0],et=copEtiket(ana[0],ana[1])+(liste.length>1?' (+'+(liste.length-1)+' bağlı kayıt)':''),parca=[];
+    for(let i=0;i<liste.length;i+=60)parca.push(liste.slice(i,i+60));
+    if(!S.cop)S.cop=[];
+    parca.forEach((p,i)=>{const paket={};p.forEach(([c,x])=>(paket[c]||(paket[c]=[])).push(x));
+      const e={id:uid(),t:new Date().toISOString(),kim:OT?OT.ad:'—',tur:COP_AD[ana[0]]||ana[0],etiket:et+(parca.length>1?' ['+(i+1)+'/'+parca.length+']':''),adet:p.length,paket};
+      if(JSON.stringify(paket).length>250000){e.paket=null;e.adet=p.length}
+      S.cop.push(e)});
+    const lim=Date.now()-90*864e5;S.cop=S.cop.filter(e=>new Date(e.t).getTime()>=lim).slice(-200);
+    toast('Silindi · Çöp Kutusu\'na taşındı, geri alınabilir')
+  }catch(e){console.error('cop',e)}}
+ACT.copGeri=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e)return;if(!e.paket)return toast('Bu kayıt çok büyük olduğu için geri alınamaz.','err');
+  if(!confirm('"'+e.etiket+'" geri alınsın mı?'))return;
+  _copAtla=true;const ok=tx(()=>{
+    for(const c of COP_KOL){const k=copKimlik(c);(e.paket[c]||[]).forEach(r=>{
+      if(c==='fisler')kilitKontrol(r.tarih);
+      if(r.cariId&&!S.cariler.some(x=>x.id===r.cariId)&&!(e.paket.cariler||[]).some(x=>x.id===r.cariId))throw new Error('Önce bağlı cari kaydını Çöp Kutusu\'ndan geri alın.');
+      if(!S[c].some(x=>x[k]===r[k]))S[c].push(r)})}
+    S.cop=S.cop.filter(x=>x.id!==e.id)});
+  _copAtla=false;if(ok!==false){logYaz('geri','GERİ ALINDI · '+e.tur+' · '+e.etiket);toast('Geri alındı: '+e.etiket)}};
+ACT.copSil=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e||!confirm('"'+e.etiket+'" kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;_copAtla=true;tx(()=>{S.cop=S.cop.filter(x=>x.id!==e.id)});_copAtla=false;logYaz('kalıcı sil','KALICI SİLİNDİ · '+e.tur+' · '+e.etiket)};
+ACT.ipSekme=el=>{(UI.f.ip||(UI.f.ip={})).tab=el.dataset.t;render()};
+
 function iptalKayit(tip,id){return(tip==='fatura'?S.faturalar:tip==='hareket'?S.hareketler:tip==='cek'?S.cekler:S.fisler).find(x=>x.id===id)}
 function iptalOzet(tip,k){
   if(tip==='fatura')return{etiket:(k.no||'')+' · '+((cariBul(k.cariId)||{}).ad||''),tutar:k.toplam,tarih:k.tarih};
@@ -2026,9 +2083,9 @@ function iptalYap(tip,id,sebep,tarih){
   return iid}
 function iptalForm(tip,id){
   const k=iptalKayit(tip,id);if(!k)return toast('Kayıt bulunamadı','err');const o=iptalOzet(tip,k);
-  modal({title:'İptal et – '+IPTAL_TIP[tip],okLabel:'İptal et',html:`<div class="warn" style="margin:0 0 10px">Kayıt silinmez: tutarın <b>tersi</b> yevmiyeye işlenir, kayıt "İptal edilenler" listesinde gerekçesiyle saklanır. İptal geri alınamaz; yanlışlık varsa yeni kayıt girilir.</div><p style="margin:0 0 10px"><b>${esc(o.etiket)}</b> · ${fmt(o.tutar)} ₺</p><div class="fg">${txa('İptal gerekçesi (zorunlu)','sebep')}${inp('Ters kayıt tarihi','tarih',bugun(),'type="date" required')}</div>`,
+  modal({title:'İptal et – '+IPTAL_TIP[tip],okLabel:'İptal et',html:`<div class="warn" style="margin:0 0 10px">Kayıt silinmez: tutarın <b>tersi</b> yevmiyeye işlenir, kayıt "İptal edilenler" listesinde gerekçesiyle saklanır. İptal geri alınamaz; yanlışlık varsa yeni kayıt girilir.<br><b>Not:</b> Bu yalnızca Poise'daki iç kaydı düzeltir. Resmî e-fatura/e-arşiv faturayı ayrıca portaldan iptal/itiraz etmeniz veya iade / gider pusulası ile düzeltmeniz gerekir.</div><p style="margin:0 0 10px"><b>${esc(o.etiket)}</b> · ${fmt(o.tutar)} ₺</p><div class="fg">${txa('İptal gerekçesi (zorunlu)','sebep')}${inp('Ters kayıt tarihi','tarih',bugun(),'type="date" required')}</div>`,
     ok:f=>{const sebep=val(f,'sebep'),tarih=val(f,'tarih');if(!sebep){toast('İptal gerekçesi yazın','err');return false}
-      let no='';_dAtla=true;const ok=tx(()=>{const iid=iptalYap(tip,id,sebep,tarih);no=iid});if(ok===false){_dAtla=false;return false}
+      let no='';_dAtla=true;_copAtla=true;const ok=tx(()=>{const iid=iptalYap(tip,id,sebep,tarih);no=iid});_copAtla=false;if(ok===false){_dAtla=false;return false}
       logYaz('iptal','İPTAL · '+IPTAL_TIP[tip]+' · '+o.etiket+' · '+fmt(o.tutar)+' ₺ · Gerekçe: '+sebep);kaydet();toast('İptal edildi; ters kayıt yevmiyeye işlendi')}})}
 ACT.iptal=el=>iptalForm(el.dataset.tip,el.dataset.id);
 /* iptal edilen belgeyi görüntüle */
@@ -2040,9 +2097,11 @@ function iptalDoc(x){
   return{baslik:'İptal Kaydı – '+x.etiket,alt,bloklar:bl,filigran:'İPTAL EDİLDİ'}}
 ACT.iptalGor=el=>{const x=S.iptaller.find(i=>i.id===el.dataset.id);if(x)belgeGoster(iptalDoc(x))};
 function rIptal(){
-  const L=[...(S.iptaller||[])].sort((a,b)=>b.t.localeCompare(a.t));
-  return`<div class="bar"><b>İptal & Onaylar</b><span class="sp"></span>${bilgi('İptal edilen kayıtlar silinmez; ters kayıtla yevmiyede dengelenir ve burada gerekçesiyle saklanır. Kilitli dönemde iptal yapılamaz.')}</div>
-  <div class="card"><h3>İptal edilenler</h3>${tblA(['İptal tarihi','Tür','Belge','Tutar','Gerekçe','İptal eden',''],L.map(x=>[tTR(x.tarih),IPTAL_TIP[x.tip]||x.tip,x.etiket,x.tutar,x.sebep,x.kim,{r:1,h:icBtn('iptalGor',x.id,IK('yazdir',16),'İptal kaydını görüntüle')}]))||''}${L.length?'':'<p class="mut" style="margin:0">Henüz iptal edilen kayıt yok. Fatura, tahsilat/ödeme, gelir/gider, çek ve elle girilen fişlerde ⊘ düğmesiyle iptal edilir.</p>'}</div>`}
+  const F=UI.f.ip||(UI.f.ip={tab:'cop'}),L=[...(S.iptaller||[])].sort((a,b)=>b.t.localeCompare(a.t)),C=[...(S.cop||[])].sort((a,b)=>b.t.localeCompare(a.t));
+  const tab=F.tab||'cop';
+  const sek=`<div class="bar"><button class="btn ${tab==='cop'?'pri':''}" data-act="ipSekme" data-t="cop">Silinenler (Çöp Kutusu) · ${C.length}</button><button class="btn ${tab==='iptal'?'pri':''}" data-act="ipSekme" data-t="iptal">İptal edilenler · ${L.length}</button><span class="sp"></span>${bilgi('Silinen kayıtlar 90 gün Çöp Kutusu\'nda tutulur ve geri alınabilir. İptal edilenler ise silinmez; ters kayıtla yevmiyede dengelenir ve gerekçesiyle burada saklanır.')}</div>`;
+  if(tab==='cop')return sek+`<div class="card"><h3>Silinenler</h3>${C.length?tblA(['Silinme zamanı','Tür','Kayıt','Silen','Kayıt sayısı',''],C.map(e=>[new Date(e.t).toLocaleString('tr-TR'),e.tur,e.etiket,e.kim,{h:String(e.adet),r:1},{r:1,h:`<span class="act"><button class="btn sm pri" data-act="copGeri" data-id="${e.id}">Geri al</button>${icBtn('copSil',e.id,'✕','Kalıcı sil',1)}</span>`}])):'<p class="mut" style="margin:0">Çöp Kutusu boş. Sildiğiniz fatura, hareket, cari, çek vb. kayıtlar burada 90 gün saklanır.</p>'}</div>`;
+  return sek+`<div class="card"><h3>İptal edilenler</h3>${L.length?tblA(['İptal tarihi','Tür','Belge','Tutar','Gerekçe','İptal eden',''],L.map(x=>[tTR(x.tarih),IPTAL_TIP[x.tip]||x.tip,x.etiket,x.tutar,x.sebep,x.kim,{r:1,h:icBtn('iptalGor',x.id,IK('yazdir',16),'İptal kaydını görüntüle')}])):'<p class="mut" style="margin:0">Henüz iptal edilen kayıt yok. Fatura, tahsilat/ödeme, gelir/gider, çek ve elle girilen fişlerde ⊘ düğmesiyle iptal edilir.</p>'}</div>`}
 
 const YEV_KAYNAK=[['','Tüm fişler'],['elle','Elle girilenler'],['oto','Programın ürettikleri (hepsi)'],['fatura','Fatura'],['hareket','Hareket (tahsilat/ödeme/gelir/gider)'],['cek','Çek / Senet'],['bordro','Bordro'],['nettah','Personel tahakkuku'],['manuel','Açılış / manuel kayıt'],['iptal','İptal ters kayıtları'],['iptalli','İptal edilen fişler'],['kapanis','Dönem sonu kapanış']];
 function yevFiltre(){const F=UI.f.yev||(UI.f.yev={q:'',ay:'',kaynak:''});
@@ -2711,7 +2770,7 @@ function rAyarlar(){
   kalem:`<div class="grid g2"><div class="card"><div class="bar"><h3 style="margin:0">Gelir kalemleri</h3><span class="sp"></span><button class="btn sm pri" data-act="kalemYeni" data-t="gelir">+ Ekle</button></div>${kt('gelir')}</div><div class="card"><div class="bar"><h3 style="margin:0">Gider kalemleri</h3><span class="sp"></span><button class="btn sm pri" data-act="kalemYeni" data-t="gider">+ Ekle</button></div>${kt('gider')}</div></div>`,
   grup:`${grupTablo()}`,
   bakim:bakimHTML(),
-  bulut:`<div class="bgrid">${bulutKart()}<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Veri</h3><span class="sp"></span>${bilgi(`Yedek yükleme, buluttaki tüm veriyi dosyadaki veriyle değiştirir (iki kullanıcı için de). Gece yedeği ve "Drive'a yedekle" aynı biçimde .json üretir: Drive › Poise Yedekleri. Poise v${APP_VER} · Kayıtlar çift taraflı muhasebe mantığıyla tutulur; resmi defter ve beyanname yerine geçmez.`)}</div><div class="bar"><button class="btn pri" data-act="bulutYedek">${IK('cloudup',16)} Drive'a yedekle</button><button class="btn" data-act="yedekAl">${IK('download',16)} İndir</button><button class="btn" data-act="yedekYukle">${IK('upload',16)} Yükle</button></div><div class="bar"><button class="btn sm" data-act="demo">Örnek veri</button><button class="btn sm red" data-act="sifirla">Tümünü sil / sıfırla</button></div></div>${onlineKartlar()}</div>`};  return nav+(ic[T]||ic.firma);
+  bulut:`<div class="bgrid">${bulutKart()}<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Veri</h3><span class="sp"></span>${bilgi(`Yedek yükleme, buluttaki tüm veriyi dosyadaki veriyle değiştirir (iki kullanıcı için de). Gece yedeği ve "Drive'a yedekle" aynı biçimde .json üretir: Drive › Poise Yedekleri. Poise v${APP_VER} · Kayıtlar çift taraflı muhasebe mantığıyla tutulur; resmi defter ve beyanname yerine geçmez.`)}</div><div class="bsp"></div><div class="bbtn"><button class="btn pri wide" data-act="bulutYedek">${IK('cloudup',16)} Drive'a yedekle</button><button class="btn" data-act="yedekAl">${IK('download',16)} İndir</button><button class="btn" data-act="yedekYukle">${IK('upload',16)} Yükle</button></div><div class="bbtn"><button class="btn sm" data-act="demo">Örnek veri</button><button class="btn sm red" data-act="sifirla">Tümünü sil / sıfırla</button></div></div>${onlineKartlar()}</div>`};  return nav+(ic[T]||ic.firma);
 }
 ACT.ayTab=el=>{(UI.f.ayar||(UI.f.ayar={})).tab=el.dataset.t;render();window.scrollTo(0,0)};
 /* ---------------- Örnek veri ---------------- */
@@ -3191,10 +3250,22 @@ function yan(){
   const A=menuAcik();const gruplar=[...new Set(MODULES.filter(m=>modGor(m)&&!m.gizli).map(m=>m.grup))];
   $('#side').innerHTML=`<div class="logo"><img class="kdm" src="${KD_MARK}" alt=""><span>Poise<small>${esc(S.firma.ad||'Ön muhasebe')}</small></span></div>`+gruplar.map(g=>{const ms=MODULES.filter(m=>m.grup===g&&modGor(m)&&!m.gizli);const on=ms.some(m=>m.id===UI.page||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page));return`<div class="grp ${g?'':'tek'} ${on?'has-on':''} ${!g||on||A.has(g)?'':'kapali'}">${g?`<div class="ng" data-g="${esc(g)}">${g}</div>`:''}<div class="gl">`+ms.map(m=>`<a href="#/${m.id}" class="${UI.page===m.id||(m.id==='kullanicilar'&&UI.page==='log')||MODULES.some(x=>x.altOf===m.id&&x.id===UI.page)?'on':''}"><span class="ik">${IK(m.id,18)||m.ikon}</span>${m.ad}</a>`).join('')+'</div></div>'}).join('')+`<div class="sf">Veriler Google E-Tabloda<br>Poise · v${APP_VER}</div>`;
 }
+Object.assign(ICN,{duzenle:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',cop:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',iptal:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'});
+/* satır eylem düğmelerini (Düzenle / Sil / İptal) simgeye çevirir: satır kısalır, görünüm tutarlı olur */
+function eylemIkon(){
+  document.querySelectorAll('#view .btn.sm').forEach(b=>{
+    if(b.dataset.ikonlu)return;const t=b.textContent.trim(),a=b.dataset.act||'';let k=null;
+    if((t==='Düzenle'||t==='✎')&&/Duzenle$/.test(a))k=['duzenle','Düzenle','duz'];
+    else if((t==='Sil'||t==='✕')&&/Sil$/.test(a))k=['cop','Sil','red'];
+    else if(t==='⊘'&&a==='iptal')k=['iptal','İptal et (ters kayıt)','ipt'];
+    if(!k)return;b.dataset.ikonlu='1';b.innerHTML=IK(k[0],17);b.classList.add('ic',k[2]);if(!b.title)b.title=k[1];b.setAttribute('aria-label',b.title)});
+  document.querySelectorAll('#view .btn.ic').forEach(b=>{if(b.dataset.ikonlu)return;const t=b.textContent.trim(),a=b.dataset.act||'';
+    const k=(t==='✎'&&/Duzenle$/.test(a))?['duzenle','duz']:(t==='✕'&&/Sil$/.test(a))?['cop','red']:t==='⊘'?['iptal','ipt']:null;if(!k)return;b.dataset.ikonlu='1';b.innerHTML=IK(k[0],17);b.classList.add(k[1])})}
 function render(){
   if(!S)return;if(S.girisAktif&&!oturumGecerli()){if($('#giris').hidden)girisGoster();return}const m=MODULES.find(x=>x.id===UI.page)||MODULES[0];const ae=document.activeElement;const fk=ae&&ae.dataset&&ae.dataset.f,pos=ae&&ae.selectionStart;
   yan();$('#baslik').textContent=m.altOf?(MODULES.find(x=>x.id===m.altOf)||m).ad:m.ad;$('#topR').innerHTML=topSag();
   try{$('#view').innerHTML=oturumUyari()+(SALT?'<div class="warn"><b>SALT OKUNUR:</b> Bu dosya eski bir sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Veri bozulmaması için değişiklik yapılamaz. Güncel kobi-defter.html dosyasını kullanın.</div>':'')+m.render(UI.arg)}catch(e){console.error(e);$('#view').innerHTML='<div class="card neg">Sayfa çizilirken hata: '+esc(e.message)+'</div>'}
+  try{eylemIkon()}catch(e){console.error(e)}
   try{sutunHazirla()}catch(e){console.error(e)}
   try{guncelSeritCiz()}catch(e){}
   if(fk){const n=$(`[data-f="${fk}"]`);if(n&&n.type!=='date'&&n.type!=='month'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
@@ -3322,7 +3393,7 @@ ACT.driveSenkron=async()=>{if(!DRV.meta.aktif)return;try{await driveSenkron({ell
 ACT.driveAl=async()=>{if(!DRV.meta.aktif)return;try{const fl=await driveBul(true);if(!fl[0])return toast('Drive\'da veri dosyası yok.','err');DRV.cakisma={id:fl[0].id,rev:+(fl[0].appProperties||{}).rev||0,zaman:fl[0].modifiedTime};driveCakismaGoster()}catch(e){toast(e.message,'err')}};
 ACT.driveKes=async()=>{if(!confirm('Drive bağlantısı kapatılsın mı? Drive\'daki dosya silinmez, bu cihazdaki veri de durur.'))return;DRV.meta={clientId:DRV.meta.clientId};DRV.tok=null;await driveMetaYaz();try{if(window.google&&google.accounts&&DRV.tok)google.accounts.oauth2.revoke(DRV.tok)}catch(e){}driveDurum('');toast('Drive bağlantısı kapatıldı');render()};
 function onlineKartlar(){const m=DRV.meta||{},bagli=!!m.aktif;
-  const sur=`<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Sürüm ve güncelleme</h3><span class="sp"></span>${bilgi('Çevrimiçi sürüm: uygulama kabuğu önbelleğe alınır, yeni sürümü kendisi indirir ve yöneticiye "Güncelle" diye sorar. Verilere erişmek için internet gerekir.')}</div>${ONLINE?`<p style="margin:0 0 8px">Yüklü sürüm: <b>v${APP_VER}</b>${GUNC_BILGI?' · '+esc(GUNC_BILGI):''}</p><div class="bar"><button class="btn" data-act="guncelKontrol">Güncellemeyi denetle</button>${YUKLE_OLAY?'<button class="btn pri" data-act="uygulamaYukle">Uygulama olarak yükle</button>':''}</div>`:`<p style="margin-top:0">Şu an <b>dosya olarak</b> açıldı: otomatik güncelleme çalışmaz; bulut bağlantısı yine çalışır.</p>`}</div>`;
+  const sur=`<div class="card"><div class="bar" style="margin-bottom:8px"><h3 style="margin:0">Sürüm ve güncelleme</h3><span class="sp"></span>${bilgi('Çevrimiçi sürüm: uygulama kabuğu önbelleğe alınır, yeni sürümü kendisi indirir ve yöneticiye "Güncelle" diye sorar. Verilere erişmek için internet gerekir.')}</div>${ONLINE?`<p style="margin:0 0 8px">Yüklü sürüm: <b>v${APP_VER}</b>${GUNC_BILGI?' · '+esc(GUNC_BILGI):''}</p><div class="bsp"></div><div class="bbtn"><button class="btn wide" data-act="guncelKontrol">Güncellemeyi denetle</button>${YUKLE_OLAY?'<button class="btn pri wide" data-act="uygulamaYukle">Uygulama olarak yükle</button>':''}</div>`:`<p style="margin-top:0">Şu an <b>dosya olarak</b> açıldı: otomatik güncelleme çalışmaz; bulut bağlantısı yine çalışır.</p>`}</div>`;
   return sur}
 
 async function baslat(){

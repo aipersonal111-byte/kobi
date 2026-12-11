@@ -1,9 +1,7 @@
 {
- "surum": "4.8",
+ "surum": "4.10",
  "tarih": "2026-12-11",
  "notlar": [
-  "İptal (ters kayıtlı): fatura, tahsilat/ödeme, gelir/gider, çek ve elle fiş",
-  "İptal & Onaylar sayfası: gerekçeli iptal listesi ve iptal belgesi",
-  "İptal edilen/ters fişler değiştirilemez; kilitli dönemde iptal yapılamaz"
+  "Satır eylemleri simge oldu (düzenle, sil, iptal); satırlar daha kısa ve net"
  ]
 }
