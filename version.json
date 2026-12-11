@@ -1,9 +1,9 @@
 {
- "surum": "4.7",
+ "surum": "4.8",
  "tarih": "2026-12-11",
  "notlar": [
-  "Fatura özeti: yazdır / PDF / Word / Excel (bilgi amaçlı)",
-  "Ayrı Tahsilat & Tediye sayfası",
-  "Tahsilat, tediye, gelir, gider makbuzları"
+  "İptal (ters kayıtlı): fatura, tahsilat/ödeme, gelir/gider, çek ve elle fiş",
+  "İptal & Onaylar sayfası: gerekçeli iptal listesi ve iptal belgesi",
+  "İptal edilen/ters fişler değiştirilemez; kilitli dönemde iptal yapılamaz"
  ]
 }
