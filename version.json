@@ -1,7 +1,9 @@
 {
- "surum": "4.6",
- "tarih": "2026-12-10",
+ "surum": "4.7",
+ "tarih": "2026-12-11",
  "notlar": [
-  "Panel üst bandında etiketler geri geldi (Bu ay net, Vadesi geçen alacak, 7 günde beklenen çıkış)"
+  "Fatura özeti: yazdır / PDF / Word / Excel (bilgi amaçlı)",
+  "Ayrı Tahsilat & Tediye sayfası",
+  "Tahsilat, tediye, gelir, gider makbuzları"
  ]
 }
