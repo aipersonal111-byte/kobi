@@ -1,7 +1,9 @@
 {
- "surum": "4.10",
- "tarih": "2026-12-11",
+ "surum": "4.11",
+ "tarih": "2026-12-12",
  "notlar": [
-  "Satır eylemleri simge oldu (düzenle, sil, iptal); satırlar daha kısa ve net"
+  "Silme artık gerekçe ister (en az 20 karakter, anlamlı cümle); İptal kaldırıldı",
+  "Silinenler gerekçesiyle Çöp Kutusu'nda toplanır; yönetici geri alır / kalıcı siler",
+  "Muhasebe kullanıcısının silmesi yönetici onayına bağlı (talep → onay/red)"
  ]
 }
