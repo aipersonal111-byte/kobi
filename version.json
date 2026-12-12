@@ -1,9 +1,9 @@
 {
- "surum": "4.11",
+ "surum": "4.12",
  "tarih": "2026-12-12",
  "notlar": [
-  "Silme artık gerekçe ister (en az 20 karakter, anlamlı cümle); İptal kaldırıldı",
-  "Silinenler gerekçesiyle Çöp Kutusu'nda toplanır; yönetici geri alır / kalıcı siler",
-  "Muhasebe kullanıcısının silmesi yönetici onayına bağlı (talep → onay/red)"
+  "Çıkış (power) düğmesi düzeltildi",
+  "Düzeltildi rozeti ve düzeltme geçmişi (fatura, hareket, elle fiş)",
+  "Çöp kutusunda 200 kayıt sınırı kalktı; askı/teklif/tekrarlı silme ve kalıcı silme gerekçeli"
  ]
 }

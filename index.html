@@ -385,7 +385,7 @@ gorunumUygula();
  fonksiyon ekleyin (data-act="eylemAdı"). Kayıtlar mutlaka fisYaz() ile
  yevmiye fişi üretir; böylece mizan/bilanço/gelir tablosu otomatik güncellenir.
  ===================================================================== */
-const APP_VER='4.11';
+const APP_VER='4.12';
 const DB_SEMA=6; /* veri şeması: yeni alan/yapı eklenince artırın; uyumla() eski veriyi yükseltir */
 let SALT=false;
 let S=null;
@@ -811,7 +811,7 @@ ACT.bulutAyril=()=>{if(bekleyen()&&!confirm('Gönderilmemiş kayıtlar var, kayb
 }
 bulutActKur();
 function toast(m,t=''){const d=document.createElement('div');d.textContent=trStr(m);if(t)d.className=t;$('#toast').appendChild(d);setTimeout(()=>d.remove(),t?6000:2800)}
-function tx(fn,quiet){if(SALT){toast('Bu dosya eski sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Güncel dosyayı kullanın (veri değiştirilemez).','err');return false}if(S.girisAktif&&!yazabilir()){toast(OT?'Salt okunur hesap veri değiştiremez':'Önce giriş yapın','err');return false}const snap=JSON.stringify(S),dAtla=_dAtla,cAtla=_copAtla;_dAtla=false;_copAtla=false;const n0=COP_KOL.map(c=>S[c]?S[c].length:0);try{fn();demirbasSenk();if(!cAtla)copYakala(snap,n0);if(S.girisAktif&&!dAtla){try{const pre=JSON.parse(snap);denetimFark(pre).forEach(a=>logYaz('veri',a))}catch(e){console.error(e)}}kaydet();if(!quiet)render();return true}catch(e){S=JSON.parse(snap);_bm=null;console.error(e);toast(e.message||String(e),'err');return false}}
+function tx(fn,quiet){if(SALT){toast('Bu dosya eski sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Güncel dosyayı kullanın (veri değiştirilemez).','err');return false}if(S.girisAktif&&!yazabilir()){toast(OT?'Salt okunur hesap veri değiştiremez':'Önce giriş yapın','err');return false}const snap=JSON.stringify(S),dAtla=_dAtla,cAtla=_copAtla;let _pre=null;const P=()=>_pre||(_pre=JSON.parse(snap));_dAtla=false;_copAtla=false;const n0=COP_KOL.map(c=>S[c]?S[c].length:0);try{fn();demirbasSenk();if(!cAtla)copYakala(snap,n0);if(S.girisAktif&&!dAtla){try{denetimFark(P()).forEach(a=>logYaz('veri',a))}catch(e){console.error(e)}}if(!cAtla){try{duzeltYakala(P())}catch(e){console.error(e)}}kaydet();if(!quiet)render();return true}catch(e){S=JSON.parse(snap);_bm=null;console.error(e);toast(e.message||String(e),'err');return false}}
 let MODAL=null;
 function modal({title,html,ok,okLabel='Kaydet',wide=false,calc='',yeni=null}){
   MODAL={ok,yeni};const m=$('#modal');m.hidden=false;
@@ -1370,7 +1370,7 @@ function faturaDoc(f){
   if(!iade){tot.push({c:['Ödenen / tahsil edilen',fmt(od)+' ₺']});tot.push({c:['Kalan',fmt(kalan)+' ₺'],s:'sum'})}
   const bl=[{k:'t',head:['#','Açıklama','Miktar','Birim fiyat','KDV %','Tutar (KDV hariç)'],al:['l','l','r','r','r','r'],rows},{k:'t',head:['Toplamlar','Tutar'],al:['l','r'],rows:tot}];
   if(f.aciklama)bl.push({k:'p',t:'Açıklama: '+f.aciklama});
-  bl.push({k:'p',t:FATURA_UYARI});
+  duzBlok(f).forEach(b=>bl.push(b));bl.push({k:'p',t:FATURA_UYARI});
   return{baslik:TUR_AD[f.tur]+' Özeti – '+f.no,alt,bloklar:bl,filigran:'FATURA DEĞİLDİR · BİLGİ AMAÇLIDIR'}}
 const MAKBUZ_AD={tahsilat:'Tahsilat Makbuzu',odeme:'Tediye (Ödeme) Makbuzu',gelir:'Gelir Makbuzu',gider:'Gider / Ödeme Belgesi'};
 function makbuzDoc(h){
@@ -1386,7 +1386,7 @@ function makbuzDoc(h){
     bl.push(dg.length?{k:'t',head:['Kapatılan fatura','Fatura tarihi','Tutar (₺)'],al:['l','l','r'],rows:dg}:{k:'p',t:'Bu tutar faturaya bağlanmamış avans / mahsup bekleyen ödemedir.'})}
   else if(h.matrah!=null&&h.matrah!==''){bl.push({k:'t',head:['Matrah','KDV','Toplam'],al:['r','r','r'],rows:[{c:[fmt(h.matrah),fmt(h.kdv||0),fmt(h.tutar)]}]})}
   bl.push({k:'p',t:'Teslim eden: ______________________          Teslim alan: ______________________'});
-  bl.push({k:'p',t:BELGE_NOT});
+  duzBlok(h).forEach(b=>bl.push(b));bl.push({k:'p',t:BELGE_NOT});
   return{baslik:ad+(h.no?' – '+h.no:''),alt,bloklar:bl,filigran:'MAKBUZ · BİLGİ AMAÇLIDIR'}}
 function belgeGoster(d,ek){
   UI.cache={doc:d};
@@ -2043,7 +2043,7 @@ function copYakala(snap,n0){
       const e={id:uid(),t:new Date().toISOString(),kim:OT?OT.ad:'—',tur:COP_AD[ana[0]]||ana[0],etiket:et+(parca.length>1?' ['+(i+1)+'/'+parca.length+']':''),adet:p.length,paket,sebep:_copSebep?_copSebep.sebep:'',talep:_copSebep?_copSebep.talep:'',onay:_copSebep?_copSebep.onay:''};
       if(JSON.stringify(paket).length>250000){e.paket=null;e.adet=p.length}
       S.cop.push(e)});
-    const lim=Date.now()-90*864e5;S.cop=S.cop.filter(e=>new Date(e.t).getTime()>=lim).slice(-200);
+    const lim=Date.now()-90*864e5;S.cop=S.cop.filter(e=>new Date(e.t).getTime()>=lim);
     toast('Silindi · Çöp Kutusu\'na taşındı, geri alınabilir')
   }catch(e){console.error('cop',e)}}
 ACT.copGeri=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e)return;if(!e.paket)return toast('Bu kayıt çok büyük olduğu için geri alınamaz.','err');
@@ -2055,11 +2055,14 @@ ACT.copGeri=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e)return;
       if(!S[c].some(x=>x[k]===r[k]))S[c].push(r)})}
     S.cop=S.cop.filter(x=>x.id!==e.id)});
   _copAtla=false;if(ok!==false){logYaz('geri','GERİ ALINDI · '+e.tur+' · '+e.etiket);toast('Geri alındı: '+e.etiket)}};
-ACT.copSil=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e||!confirm('"'+e.etiket+'" kalıcı olarak silinsin mi? Bu işlem geri alınamaz.'))return;_copAtla=true;tx(()=>{S.cop=S.cop.filter(x=>x.id!==e.id)});_copAtla=false;logYaz('kalıcı sil','KALICI SİLİNDİ · '+e.tur+' · '+e.etiket)};
+ACT.copSil=el=>{const e=(S.cop||[]).find(x=>x.id===el.dataset.id);if(!e)return;
+  modal({title:'Kalıcı sil',okLabel:'Kalıcı olarak sil',html:`<div class="warn" style="margin:0 0 10px">Bu kayıt Çöp Kutusu'ndan da silinir ve <b>geri alınamaz</b>. İşlem gerekçesiyle log'a yazılır.</div><p style="margin:0 0 10px"><b>${esc(e.etiket)}</b><br><span class="mut">İlk silme gerekçesi: ${esc(e.sebep||'—')}</span></p>${txa('Kalıcı silme gerekçesi (zorunlu)','sebep')}`,
+    ok:f=>{const sebep=val(f,'sebep').trim().replace(/\s+/g,' '),h=gerekceKontrol(sebep);if(h){toast(h,'err');return false}
+      _copAtla=true;tx(()=>{S.cop=S.cop.filter(x=>x.id!==e.id)});_copAtla=false;logYaz('kalıcı sil','KALICI SİLİNDİ · '+e.tur+' · '+e.etiket+' · Gerekçe: '+sebep+' · İlk silme gerekçesi: '+(e.sebep||'—'))}})};
 ACT.ipSekme=el=>{(UI.f.ip||(UI.f.ip={})).tab=el.dataset.t;render()};
 
 /* ---------- İKİ AŞAMALI ONAY (muhasebe talep eder, yönetici onaylar) — v4.11 ---------- */
-const ONAY_SIL={faturaSil:'faturalar',hareketSil:'hareketler',maasSil:'hareketler',cekSil:'cekler',fisSil:'fisler',cariSil:'cariler',kasaSil:'kasalar',personelSil:'personel',bordroSil:'bordrolar',netTahSil:'netTahakkuklar'};
+const ONAY_SIL={askiSil:'hareketler',teklifSil:'teklifler',tekrarSil:'tekrarlar',faturaSil:'faturalar',hareketSil:'hareketler',maasSil:'hareketler',cekSil:'cekler',fisSil:'fisler',cariSil:'cariler',kasaSil:'kasalar',personelSil:'personel',bordroSil:'bordrolar',netTahSil:'netTahakkuklar'};
 const ONAY_ORJ={};
 const onayGerek=()=>girisAcik()&&rolu()==='muhasebe';
 const onayBekleyen=()=>(S.onaylar||[]).filter(x=>x.durum==='bekliyor');
@@ -2078,6 +2081,23 @@ function gerekceKontrol(t){
     const r=[...w].filter(c=>ses.test(c)).length/w.length;if(w.length>=5&&(r<.15||r>.8))return GEREKCE_HATA;iyi++}
   return iyi>=2?'':GEREKCE_HATA}
 let _copSebep=null;
+/* düzeltme geçmişi: aynı kimlikli kaydın alanları değişirse x.duz'e kim/ne zaman/ne değişti yazılır */
+const DUZ_AD={toplam:'Genel toplam',matrah:'Matrah',kdv:'KDV',tutar:'Tutar',tarih:'Tarih',vade:'Vade',aciklama:'Açıklama',no:'Belge no',tur:'Tür',satirlar:'Kalemler / satırlar',cariId:'Cari',kasaId:'Kasa/Banka',kalemId:'Kalem',kdvDahil:'KDV dahil/hariç',kesinti:'Kesinti',kesintiId:'Kesinti türü',dagitim:'Dağıtım',personelId:'Personel',bordroId:'Bordro'};
+const duzAd=d=>{const i=d.indexOf(':'),k=i<0?d:d.slice(0,i);return(DUZ_AD[k]||k)+(i<0||/Id$/.test(k)?'':d.slice(i))};
+const DUZ_KOL=[['faturalar'],['hareketler'],['fisler',f=>!f.kaynak]];
+function duzeltYakala(pre){
+  for(const [c,flt] of DUZ_KOL){const A=new Map((pre[c]||[]).map(x=>[x.id,x]));
+    (S[c]||[]).forEach(x=>{const o=A.get(x.id);if(!o||(flt&&!flt(x)))return;
+      const a={...o},b={...x};delete a.duz;delete b.duz;if(JSON.stringify(a)===JSON.stringify(b))return;
+      const d=alanFark(a,b).map(duzAd);if(!d.length)return;
+      (x.duz||(x.duz=[])).push({t:new Date().toISOString(),kim:OT?OT.ad:'—',d:d.slice(0,8)});if(x.duz.length>10)x.duz.splice(0,x.duz.length-10)})}}
+const duzMetin=x=>(x.duz||[]).slice(-3).map(g=>new Date(g.t).toLocaleString('tr-TR')+' · '+g.kim+': '+g.d.join('; ')).join('\n');
+function duzBlok(x){return(x&&x.duz&&x.duz.length)?[{k:'t',head:['Düzeltme zamanı','Kim','Değişiklik'],al:['l','l','l'],rows:x.duz.map(g=>({c:[new Date(g.t).toLocaleString('tr-TR'),g.kim,g.d.join('; ')]}))}]:[]}
+const DUZ_ACT={faturaDuzenle:'faturalar',hareketDuzenle:'hareketler',maasDuzenle:'hareketler',fisDuzenle:'fisler'};
+function duzRozet(){document.querySelectorAll('#view [data-act]').forEach(b=>{const c=DUZ_ACT[b.dataset.act];if(!c||b.dataset.duzr)return;b.dataset.duzr='1';
+  const x=(S[c]||[]).find(r=>r.id===b.dataset.id);if(!x||!x.duz||!x.duz.length)return;
+  const sp=document.createElement('span');sp.className='tag amb';sp.textContent='Düzeltildi';sp.title=duzMetin(x);sp.style.marginLeft='6px';
+  const tr=b.closest('tr');if(tr&&tr.cells.length){tr.cells[0].appendChild(sp)}else b.parentNode.insertBefore(sp,b)})}
 function talepEkle(kid,tur,etiket,sebep,act){
   if((S.onaylar||[]).some(x=>x.durum==='bekliyor'&&x.kid===kid)){toast('Bu kayıt için zaten bekleyen bir silme talebi var.','err');return false}
   _copAtla=true;_dAtla=true;const ok=tx(()=>{if(!S.onaylar)S.onaylar=[];
@@ -2100,7 +2120,11 @@ function silForm(act,id){
       silUygula(act,id,sebep,'')}})}
 function onayKur(){
   Object.keys(ONAY_SIL).forEach(a=>{const orj=ACT[a];if(!orj)return;ONAY_ORJ[a]=orj;
-    ACT[a]=(el)=>silForm(a,el.dataset.id)})}
+    ACT[a]=(el)=>silForm(a,el.dataset.id)});
+  ACT.askiTopluSil=()=>{const ids=askiSecili();if(!ids.length)return toast('Önce silinecek satırları işaretleyin','err');
+    if(onayGerek())return toast('Toplu silme yönetici yetkisi gerektirir. Satırları tek tek silme talebiyle gönderin.','err');
+    modal({title:'Toplu silme – '+ids.length+' askıdaki hareket',okLabel:'Sil',html:`<div class="warn" style="margin:0 0 10px">Seçilen hareketler <b>Çöp Kutusu</b>'na gider. Aynı gerekçe hepsine yazılır.</div>${txa('Silme gerekçesi (zorunlu – anlamlı bir cümle, en az 20 karakter)','sebep')}`,
+      ok:f=>{const sebep=val(f,'sebep').trim().replace(/\s+/g,' '),h=gerekceKontrol(sebep);if(h){toast(h,'err');return false}ids.forEach(id=>silUygula('askiSil',id,sebep,''))}})}}
 function onayUyari(){const n=onayBekleyen().length;
   return(girisAcik()&&adminMi()&&n&&UI.page==='panel')?`<div class="warn" style="margin-bottom:12px">⏳ <b>${n}</b> silme talebi onayınızı bekliyor. <a href="#/iptaller" data-act="onayGit">Talepleri incele</a></div>`:''}
 ACT.onayGit=()=>{(UI.f.ip||(UI.f.ip={})).tab='onay'};
@@ -3194,7 +3218,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id==='girisF'){e.pr
 function oturumGeriYukle(){try{const o=JSON.parse(sessionStorage.getItem('kd_oturum')||'null');if(!o)return false;const dk=Number(S.ayar.oturumDk)||0;if(dk>0&&Date.now()-o.t>dk*60000)return false;const u=S.kullanicilar.find(x=>x.id===o.id&&x.aktif);if(!u)return false;OT={id:u.id,ad:u.ad,adSoyad:u.adSoyad,rol:u.rol};_son=Date.now();return true}catch(e){return false}}
 function etkinlik(){const n=Date.now();_son=n;if(OT&&n-_sonYaz>10000){_sonYaz=n;try{sessionStorage.setItem('kd_oturum',JSON.stringify({id:OT.id,t:n}))}catch(e){}}}
 ['click','keydown','mousemove','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,etkinlik,{passive:true,capture:true}));
-function oturumKapat(o,a){if(OT&&S&&S.girisAktif){logYaz(o,a);kaydet();clearTimeout(_saveT);if(!SALT)yazDisk()}girisGoster()}
+function oturumKapat(o,a){if(OT&&S&&S.girisAktif){logYaz(o,a);kaydet()}girisGoster()}
 function bosKontrol(){if(OT&&S&&S.girisAktif){const dk=Number(S.ayar.oturumDk)||0;if(dk>0&&Date.now()-_son>dk*60000)oturumKapat('oturum','Hareketsizlik nedeniyle oturum kapatıldı ('+dk+' dk)')}}
 setInterval(bosKontrol,15000);
 function topSag(){const r=rolu();const ib=(a,ic,t,x='')=>`<button class="btn ib" data-act="${a}" title="${esc(t)}" aria-label="${esc(t)}"${x}>${IK(ic,18)}</button>`;
@@ -3303,6 +3327,7 @@ function render(){
   yan();$('#baslik').textContent=m.altOf?(MODULES.find(x=>x.id===m.altOf)||m).ad:m.ad;$('#topR').innerHTML=topSag();
   try{$('#view').innerHTML=oturumUyari()+onayUyari()+(SALT?'<div class="warn"><b>SALT OKUNUR:</b> Bu dosya eski bir sürüm; verileriniz daha yeni bir sürümle kaydedilmiş. Veri bozulmaması için değişiklik yapılamaz. Güncel kobi-defter.html dosyasını kullanın.</div>':'')+m.render(UI.arg)}catch(e){console.error(e);$('#view').innerHTML='<div class="card neg">Sayfa çizilirken hata: '+esc(e.message)+'</div>'}
   try{eylemIkon()}catch(e){console.error(e)}
+  try{duzRozet()}catch(e){console.error(e)}
   try{sutunHazirla()}catch(e){console.error(e)}
   try{guncelSeritCiz()}catch(e){}
   if(fk){const n=$(`[data-f="${fk}"]`);if(n&&n.type!=='date'&&n.type!=='month'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
@@ -3324,7 +3349,7 @@ if(t.classList&&t.classList.contains('ak-all')){document.querySelectorAll('.ak-s
 function setF(t){const [grp,key]=t.dataset.f.split('.');(UI.f[grp]||(UI.f[grp]={}))[key]=t.value;render()}
 window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MODAL)ACT.kapat()});
-window.addEventListener('beforeunload',()=>{if(S&&_saveT&&!SALT){clearTimeout(_saveT);try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){};yazDisk()}});
+
 
 /* ---------------- ÇEVRİMİÇİ SÜRÜM: kurulabilir uygulama, otomatik güncelleme, Google Drive senkronu ----------------
    • Dosya olarak (file://) açıldığında hiçbiri çalışmaz; program eskisi gibi tek dosyadır.
